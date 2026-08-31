@@ -7,37 +7,48 @@
 }
 
 main{
-    height: 100vh;
+    min-height: 100vh;
     width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 40px 20px;
 }
 
 section{
-    height: 50%;
-    width: 50%;
+    width: 100%;
+    max-width: 900px;
     display: flex;
     justify-content: flex-start;
     align-items: center;
     flex-direction: column;
     font-family: Roboto, Verdana, Geneva, Tahoma, sans-serif;
+    text-align: center;
 }
 
 h1{
-    font-size: 3rem;
+    font-size: clamp(1.75rem, 6vw, 3rem);
+}
+
+p{
+    font-size: clamp(1rem, 3vw, 1.125rem);
 }
 
 .ul-links{
     list-style: none;
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 25px 25px;
+    row-gap: 45px;
     margin-top: 25px;
+    width: 100%;
 }
 
 .li-links{
     height: 280.95px;
     width: 250px;
-    margin-left: 25px;
+    max-width: 100%;
 }
 
 .linkedin-card{
@@ -151,4 +162,22 @@ h1{
     font-size: 0.9rem;
     font-weight: bold;
     color: #000;
+}
+
+@media (max-width: 600px){
+    main{
+        padding: 24px 16px;
+    }
+
+    .li-links{
+        width: 100%;
+        max-width: 280px;
+    }
+}
+
+@media (max-width: 360px){
+    .cat-caption{
+        white-space: normal;
+        width: 90%;
+    }
 }
