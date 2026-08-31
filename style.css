@@ -1,0 +1,154 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+main{
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+section{
+    height: 50%;
+    width: 50%;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-direction: column;
+    font-family: Roboto, Verdana, Geneva, Tahoma, sans-serif;
+}
+
+h1{
+    font-size: 3rem;
+}
+
+.ul-links{
+    list-style: none;
+    display: flex;
+    margin-top: 25px;
+}
+
+.li-links{
+    height: 280.95px;
+    width: 250px;
+    margin-left: 25px;
+}
+
+.linkedin-card{
+    background-color: #24292f;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+}
+
+.linkedin-card-link{
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+}
+
+.linkedin-avatar{
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
+    margin-bottom: 12px;
+}
+
+.linkedin-name{
+    font-size: 1.1rem;
+    margin-bottom: 8px;
+}
+
+.linkedin-role{
+    font-size: 0.85rem;
+    color: #d6e8fa;
+    margin-bottom: 8px;
+}
+
+.linkedin-university{
+    font-size: 0.8rem;
+    color: #a9cdf0;
+}
+
+.github-card{
+    background-color: #24292f;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+}
+
+.github-card-link{
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: #fff;
+    padding: 20px;
+}
+
+.github-avatar{
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
+    margin-bottom: 12px;
+}
+
+.github-name{
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+}
+
+.github-role{
+    font-size: 0.9rem;
+    color: #c9d1d9;
+    margin-bottom: 8px;
+}
+
+.github-username{
+    font-size: 0.85rem;
+    color: #58a6ff;
+}
+
+#chiquinho{
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 12px;
+}
+
+.cat-card{
+    position: relative;
+}
+
+.cat-caption{
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    margin-top: 8px;
+    white-space: nowrap;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #000;
+}
