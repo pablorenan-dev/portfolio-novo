@@ -274,16 +274,82 @@ main {
   border-bottom: 1px solid var(--linha);
 }
 
-/* ======== LISTA DE PROJETOS ======== */
+/* ======== PROJETOS GRANDES, COM VÍDEO ======== */
+.destaques {
+  padding-top: 32px;
+}
+
+.destaque {
+  margin-bottom: 72px;
+}
+
+.destaque-midia {
+  position: relative;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  overflow: hidden;
+  background-color: var(--superficie);
+}
+
+.destaque-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.destaque-pausa {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  min-width: 84px;
+  padding: 8px 14px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-pequeno);
+  background-color: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.destaque-pausa:hover {
+  border-color: var(--acento);
+}
+
+.destaque-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  padding-top: 24px;
+}
+
+.destaque h3 {
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin-bottom: 10px;
+}
+
+.destaque-texto p {
+  max-width: 62ch;
+  color: var(--texto-suave);
+}
+
+/* ======== LISTA COMPACTA DE PROJETOS ======== */
 .projetos {
   list-style: none;
+  border-top: 1px solid var(--linha);
 }
 
 .projeto {
   display: grid;
-  grid-template-columns: 80px 1fr auto;
-  gap: 32px;
-  padding: 32px 0;
+  grid-template-columns: 56px 220px 1fr auto;
+  gap: 24px;
+  padding: 22px 0;
   border-bottom: 1px solid var(--linha);
 }
 
@@ -291,22 +357,23 @@ main {
   font-family: var(--fonte-mono);
   font-size: 0.85rem;
   color: var(--texto-suave);
-  padding-top: 4px;
+  padding-top: 3px;
 }
 
 .projeto h3 {
-  font-size: 1.35rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  margin-bottom: 8px;
+  line-height: 1.4;
 }
 
 .projeto-corpo p {
-  max-width: 62ch;
+  max-width: 58ch;
+  font-size: 0.95rem;
   color: var(--texto-suave);
 }
 
-.projeto-corpo .projeto-stack {
+.projeto-corpo .projeto-stack,
+.destaque-texto .projeto-stack {
   font-family: var(--fonte-mono);
   font-size: 0.8rem;
   color: var(--texto);
@@ -530,6 +597,23 @@ main {
     max-width: 300px;
   }
 
+  /* Sem espaço pra quatro colunas: o texto desce pra baixo do nome */
+  .projeto {
+    grid-template-columns: 56px 1fr auto;
+    gap: 8px 16px;
+  }
+
+  .projeto-corpo {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  /* Os links ocupam as duas linhas, pra não empurrar o texto pra baixo */
+  .projeto .projeto-links {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+
   /* Com a foto em cima do texto, os pontos ficam só em volta da foto
      e somem antes de chegar no texto, pra não atrapalhar a leitura */
   .fundo-pontos {
@@ -583,9 +667,36 @@ main {
     padding-top: 80px;
   }
 
+  .destaque {
+    margin-bottom: 56px;
+  }
+
+  .destaque-info {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .destaque-pausa {
+    left: 8px;
+    bottom: 8px;
+    min-width: 70px;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+  }
+
   .projeto {
     grid-template-columns: 1fr;
-    gap: 8px;
+    gap: 6px;
+  }
+
+  .projeto-corpo {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .projeto .projeto-links {
+    grid-column: auto;
+    grid-row: auto;
   }
 
   .contato-lista {
