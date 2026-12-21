@@ -12,3 +12,7 @@ python ferramentas/gerar_retratos.py
 ```
 
 O `pontos.js` lê esse arquivo e faz a animação.
+
+## Imagem do link
+
+A `imagem-do-link.png` aparece quando alguém manda o link do site. Pra refazer, abra `ferramentas/imagem-do-link.html` e tire um print da área de 1200 x 630.
