@@ -410,6 +410,18 @@ main {
   .gato {
     max-width: 300px;
   }
+
+  /* Com a foto em cima do texto, os pontos ficam só em volta da foto
+     e somem antes de chegar no texto, pra não atrapalhar a leitura */
+  .fundo-pontos {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 190px, transparent 310px);
+    mask-image: linear-gradient(to bottom, #000 0, #000 190px, transparent 310px);
+  }
+
+  .fundo-luz {
+    -webkit-mask-image: radial-gradient(150px circle at var(--luz-x) var(--luz-y), #000 0%, transparent 100%);
+    mask-image: radial-gradient(150px circle at var(--luz-x) var(--luz-y), #000 0%, transparent 100%);
+  }
 }
 
 /* ======== CELULAR ======== */
@@ -423,8 +435,8 @@ main {
     padding: 10px;
 
     /* No celular não tem mouse: a luz fica parada atrás da foto */
-    --luz-x: 30%;
-    --luz-y: 20%;
+    --luz-x: 130px;
+    --luz-y: 210px;
   }
 
   .topo {
