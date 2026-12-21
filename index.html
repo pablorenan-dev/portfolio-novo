@@ -67,25 +67,18 @@
     <!-- ======== PROJETOS ======== -->
     <section class="secao" id="projetos">
       <h2 class="secao-titulo">Projetos em destaque</h2>
+      <p class="projetos-intro">Aqui dá pra ver meus projetos funcionando. Cada vídeo foi gravado no próprio projeto.</p>
 
       <!-- Destaques: vídeo gravado do próprio projeto. O script.js toca quando aparece na tela -->
       <div class="destaques">
 
         <article class="destaque">
-          <div class="destaque-midia">
-            <a href="https://ugd.nichterwistz.com/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-              <video class="destaque-video" poster="./projetos/ugd.jpg" width="1200" height="750" muted loop playsinline preload="none">
-                <source src="./projetos/ugd.mp4" type="video/mp4">
-                <source src="./projetos/ugd.webm" type="video/webm">
-              </video>
-            </a>
-            <button class="destaque-pausa" type="button" aria-label="Tocar ou pausar o vídeo do UGD">Tocar</button>
-          </div>
           <div class="destaque-info">
             <div class="destaque-texto">
               <h3>UGD · Demandas com o Chiquinho</h3>
+              <p class="destaque-oque">Organizador das demandas da faculdade</p>
               <p>
-                Kanban e calendário pra organizar trabalhos, provas e leituras da faculdade.
+                Junta trabalhos, provas e leituras num kanban e num calendário.
                 Tem plano de foco, pomodoro, lembretes pelo Telegram e um servidor MCP pra IAs consultarem as demandas com permissão.
               </p>
               <p class="projeto-stack">React · TypeScript · Vite · Supabase · Vitest</p>
@@ -95,9 +88,33 @@
               <a href="https://github.com/pablorenan-dev/unisc-gerenciador-demandas" target="_blank" rel="noopener noreferrer">Código</a>
             </div>
           </div>
+          <div class="destaque-midia">
+            <a href="https://ugd.nichterwistz.com/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <video class="destaque-video" poster="./projetos/ugd.jpg" width="1200" height="750" muted loop playsinline preload="none">
+                <source src="./projetos/ugd.mp4" type="video/mp4">
+                <source src="./projetos/ugd.webm" type="video/webm">
+              </video>
+            </a>
+            <button class="destaque-pausa" type="button" aria-label="Tocar ou pausar o vídeo do UGD">Tocar</button>
+          </div>
         </article>
 
         <article class="destaque">
+          <div class="destaque-info">
+            <div class="destaque-texto">
+              <h3>Hiss Havoc</h3>
+              <p class="destaque-oque">Jogo de tiro 3D que roda no navegador</p>
+              <p>
+                Sobrevivência por ondas contra cobras gigantes, com chefes e loja de armas.
+                Dá pra jogar em co-op de até 4 pessoas, com conexão direta entre navegadores.
+              </p>
+              <p class="projeto-stack">JavaScript · 3D no navegador · Multiplayer P2P</p>
+            </div>
+            <div class="projeto-links">
+              <a href="https://pablorenan-dev.github.io/hiss-havoc/dist/" target="_blank" rel="noopener noreferrer">Jogar</a>
+              <a href="https://github.com/pablorenan-dev/hiss-havoc" target="_blank" rel="noopener noreferrer">Código</a>
+            </div>
+          </div>
           <div class="destaque-midia">
             <a href="https://pablorenan-dev.github.io/hiss-havoc/dist/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
               <video class="destaque-video" poster="./projetos/hiss-havoc.jpg" width="960" height="600" muted loop playsinline preload="none">
@@ -107,23 +124,24 @@
             </a>
             <button class="destaque-pausa" type="button" aria-label="Tocar ou pausar o vídeo do Hiss Havoc">Tocar</button>
           </div>
-          <div class="destaque-info">
-            <div class="destaque-texto">
-              <h3>Hiss Havoc</h3>
-              <p>
-                FPS 3D de sobrevivência por ondas que roda direto no navegador.
-                Cobras gigantes, chefes, loja de armas e co-op pra até 4 jogadores com conexão direta entre navegadores.
-              </p>
-              <p class="projeto-stack">JavaScript · 3D no navegador · Multiplayer P2P</p>
-            </div>
-            <div class="projeto-links">
-              <a href="https://pablorenan-dev.github.io/hiss-havoc/dist/" target="_blank" rel="noopener noreferrer">Jogar</a>
-              <a href="https://github.com/pablorenan-dev/hiss-havoc" target="_blank" rel="noopener noreferrer">Código</a>
-            </div>
-          </div>
         </article>
 
         <article class="destaque">
+          <div class="destaque-info">
+            <div class="destaque-texto">
+              <h3>Árvore 3D</h3>
+              <p class="destaque-oque">Árvore genealógica pra explorar em 3D</p>
+              <p>
+                Dá pra girar a árvore, clicar nos antepassados e ver a história, as fotos e as fontes de cada um.
+                Também tem fluxograma por gerações, busca e importador de GEDCOM. A família do vídeo é inventada.
+              </p>
+              <p class="projeto-stack">JavaScript · Three.js · Cloudflare Workers</p>
+            </div>
+            <div class="projeto-links">
+              <a href="https://pablorenan-dev.github.io/arvore-3d/" target="_blank" rel="noopener noreferrer">Acessar</a>
+              <a href="https://github.com/pablorenan-dev/arvore-3d" target="_blank" rel="noopener noreferrer">Código</a>
+            </div>
+          </div>
           <div class="destaque-midia">
             <a href="https://pablorenan-dev.github.io/arvore-3d/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
               <video class="destaque-video" poster="./projetos/arvore-3d.jpg" width="1120" height="700" muted loop playsinline preload="none">
@@ -133,30 +151,97 @@
             </a>
             <button class="destaque-pausa" type="button" aria-label="Tocar ou pausar o vídeo da Árvore 3D">Tocar</button>
           </div>
+        </article>
+
+        <!-- Mini simulador: roda de verdade, o código está no simulador.js -->
+        <article class="destaque">
           <div class="destaque-info">
             <div class="destaque-texto">
-              <h3>Árvore 3D</h3>
+              <h3>Simulador de AFND</h3>
+              <p class="destaque-oque">Um autômato pra você testar aqui mesmo</p>
               <p>
-                Árvore genealógica em 3D no navegador: dá pra girar a árvore, clicar nos antepassados e ver a ficha de cada um, com história, fotos e fontes.
-                Tem fluxograma por gerações, busca e importador de GEDCOM. A família do vídeo é inventada.
+                A máquina lê uma letra por vez e só aceita sentenças que terminam em abb.
+                Quando existe mais de um caminho, ela segue todos ao mesmo tempo, por isso acende mais de um estado.
               </p>
-              <p class="projeto-stack">JavaScript · Three.js · Cloudflare Workers</p>
+              <p>
+                É uma versão pequena do trabalho de Computabilidade que fiz em trio na UNISC. No completo dá pra montar o próprio autômato e ver a árvore de execução.
+              </p>
+              <p class="projeto-stack">JavaScript · Cytoscape.js</p>
             </div>
             <div class="projeto-links">
-              <a href="https://pablorenan-dev.github.io/arvore-3d/" target="_blank" rel="noopener noreferrer">Acessar</a>
-              <a href="https://github.com/pablorenan-dev/arvore-3d" target="_blank" rel="noopener noreferrer">Código</a>
+              <a href="https://github.com/pablorenan-dev/simulador-afnd" target="_blank" rel="noopener noreferrer">Código</a>
             </div>
+          </div>
+          <div class="simulador" id="simulador">
+            <svg class="sim-desenho" viewBox="0 0 640 170" role="img" aria-label="Autômato com quatro estados, de q0 a q3. O q0 é o inicial e fica nele mesmo lendo a ou b. Lendo a vai de q0 pra q1, lendo b de q1 pra q2 e lendo b de q2 pra q3, que é o final.">
+              <g class="sim-inicio">
+                <path d="M14 120 L46 120" />
+                <path d="M36 113 L46 120 L36 127" />
+              </g>
+              <g class="sim-seta" id="seta-q0-q0">
+                <path d="M69 87 C 48 34, 124 34, 103 87" />
+                <path d="M99 76 L 103 87 L 113 79" />
+                <text x="86" y="34">a, b</text>
+              </g>
+              <g class="sim-seta" id="seta-q0-q1">
+                <path d="M124 120 L216 120" />
+                <path d="M206 113 L216 120 L206 127" />
+                <text x="170" y="104">a</text>
+              </g>
+              <g class="sim-seta" id="seta-q1-q2">
+                <path d="M292 120 L384 120" />
+                <path d="M374 113 L384 120 L374 127" />
+                <text x="338" y="104">b</text>
+              </g>
+              <g class="sim-seta" id="seta-q2-q3">
+                <path d="M460 120 L552 120" />
+                <path d="M542 113 L552 120 L542 127" />
+                <text x="506" y="104">b</text>
+              </g>
+              <g class="sim-estado" data-estado="q0">
+                <circle cx="86" cy="120" r="34" />
+                <text x="86" y="127">q0</text>
+              </g>
+              <g class="sim-estado" data-estado="q1">
+                <circle cx="254" cy="120" r="34" />
+                <text x="254" y="127">q1</text>
+              </g>
+              <g class="sim-estado" data-estado="q2">
+                <circle cx="422" cy="120" r="34" />
+                <text x="422" y="127">q2</text>
+              </g>
+              <g class="sim-estado" data-estado="q3">
+                <circle cx="590" cy="120" r="34" />
+                <circle class="sim-final" cx="590" cy="120" r="27" />
+                <text x="590" y="127">q3</text>
+              </g>
+            </svg>
+
+            <div class="sim-leitura">
+              <p class="sim-fita" id="sim-fita" aria-hidden="true"></p>
+              <p class="sim-passo" id="sim-passo">Digite uma sentença com as letras a e b.</p>
+              <p class="sim-resultado" id="sim-resultado" role="status"></p>
+            </div>
+
+            <form class="sim-formulario" id="sim-formulario">
+              <label for="sim-sentenca">Sentença</label>
+              <input id="sim-sentenca" type="text" value="babb" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false">
+              <button class="botao botao-principal" type="submit">Executar</button>
+              <button class="botao sim-exemplo" type="button" data-sentenca="aabb">aabb</button>
+              <button class="botao sim-exemplo" type="button" data-sentenca="abba">abba</button>
+            </form>
           </div>
         </article>
 
       </div>
 
       <!-- Os outros projetos, em lista compacta -->
+      <h3 class="secao-titulo">Outros projetos</h3>
       <ol class="projetos">
 
         <li class="projeto">
           <span class="projeto-ano">2026</span>
-          <h3>MotoGest</h3>
+          <h4>MotoGest</h4>
           <div class="projeto-corpo">
             <p>Gestão pra oficinas de motos: estoque, serviços, vendas e atendimento pelo WhatsApp. Projeto do Laboratório de Empreendedorismo da UNISC.</p>
             <p class="projeto-stack">Node.js · Express · PostgreSQL · JWT · WhatsApp (Baileys)</p>
@@ -169,7 +254,7 @@
 
         <li class="projeto">
           <span class="projeto-ano">2026</span>
-          <h3>TeOrganiza</h3>
+          <h4>TeOrganiza</h4>
           <div class="projeto-corpo">
             <p>Sistema desktop pra organizar um CTG: pessoas, mensalidades, caixa de eventos, estoque e agenda das invernadas, com testes unitários.</p>
             <p class="projeto-stack">Java · Swing · Supabase · JUnit · Maven</p>
@@ -181,19 +266,7 @@
 
         <li class="projeto">
           <span class="projeto-ano">2026</span>
-          <h3>Simulador de AFND</h3>
-          <div class="projeto-corpo">
-            <p>Monta um autômato finito não determinístico e executa uma sentença passo a passo, mostrando a árvore de execução.</p>
-            <p class="projeto-stack">JavaScript · Cytoscape.js</p>
-          </div>
-          <div class="projeto-links">
-            <a href="https://github.com/pablorenan-dev/simulador-afnd" target="_blank" rel="noopener noreferrer">Código</a>
-          </div>
-        </li>
-
-        <li class="projeto">
-          <span class="projeto-ano">2026</span>
-          <h3>ChatBot com NLP</h3>
+          <h4>ChatBot com NLP</h4>
           <div class="projeto-corpo">
             <p>Chatbot que entende a intenção da frase (consultar saldo, fazer pix, se despedir) com um modelo de classificação.</p>
             <p class="projeto-stack">Python · scikit-learn</p>
@@ -205,7 +278,7 @@
 
         <li class="projeto">
           <span class="projeto-ano">2025</span>
-          <h3>Sistema de Comandas</h3>
+          <h4>Sistema de Comandas</h4>
           <div class="projeto-corpo">
             <p>Mesas e comandas pro restaurante do Senac, consumindo uma API própria feita em C#.</p>
             <p class="projeto-stack">JavaScript · C# · ASP.NET</p>
@@ -245,9 +318,22 @@
     <!-- ======== CONTATO ======== -->
     <section class="secao contato" id="contato">
       <h2 class="secao-titulo">Contato</h2>
-      <p class="contato-texto">Quer conversar sobre uma vaga ou um projeto? Me chama no LinkedIn.</p>
+      <p class="contato-texto">Quer conversar sobre uma vaga ou um projeto? Me manda um <span class="sem-quebra">e-mail.</span></p>
       <!-- Quando o mouse chega perto dos links, as setas se desenham e apontam pra eles -->
       <ul class="contato-lista">
+        <li class="contato-item contato-email">
+          <a href="mailto:pablonichterwistz@outlook.com">pablonichterwistz@outlook.com</a>
+          <!-- No PC a seta vem do lado direito. No celular não cabe do lado, então ela vem de baixo -->
+          <svg class="contato-seta seta-do-lado" viewBox="0 0 220 64" aria-hidden="true">
+            <path d="M216 47 C 184 60, 146 58, 122 44 C 104 33, 108 15, 121 19 C 133 23, 124 43, 104 45 C 72 48, 36 44, 7 32" />
+            <path d="M21 26 L 5 31 L 15 44" />
+          </svg>
+          <svg class="contato-seta seta-de-baixo" viewBox="0 0 150 64" aria-hidden="true">
+            <path d="M146 50 C 112 60, 70 61, 46 50 C 28 41, 20 26, 18 7" />
+            <path d="M9 18 L 18 4 L 27 16" />
+          </svg>
+          <span class="contato-nota">o jeito mais direto</span>
+        </li>
         <li class="contato-item">
           <span class="contato-nota">pra vagas e conversas</span>
           <svg class="contato-seta" viewBox="0 0 150 64" aria-hidden="true">
@@ -274,6 +360,7 @@
   </footer>
 
   <script src="script.js"></script>
+  <script src="simulador.js"></script>
 
 </body>
 </html>
