@@ -1,183 +1,431 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+/* ======== CORES E MEDIDAS ======== */
+/* O acento verde-amarelado vem dos olhos do Chiquinho */
+:root {
+  --fundo: #0d0e0e;
+  --superficie: #141516;
+  --linha: #26282a;
+  --texto: #ecebe6;
+  --texto-suave: #a09f99;
+  --acento: #d4d88a;
 
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  --fonte-texto: "IBM Plex Sans", system-ui, sans-serif;
+  --fonte-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --raio-grande: 20px;
+  --raio-pequeno: 8px;
+  --largura-maxima: 1080px;
 }
 
-main{
-    min-height: 100vh;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 20px;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-section{
-    width: 100%;
-    max-width: 900px;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    flex-direction: column;
-    font-family: Roboto, Verdana, Geneva, Tahoma, sans-serif;
-    text-align: center;
+html {
+  scroll-behavior: smooth;
 }
 
-h1{
-    font-size: clamp(1.75rem, 6vw, 3rem);
+body {
+  background-color: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+  line-height: 1.6;
+  padding: 24px;
 }
 
-p{
-    font-size: clamp(1rem, 3vw, 1.125rem);
+a {
+  color: inherit;
 }
 
-.ul-links{
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 25px 25px;
-    row-gap: 45px;
-    margin-top: 25px;
-    width: 100%;
+img {
+  display: block;
+  max-width: 100%;
 }
 
-.li-links{
-    height: 280.95px;
-    width: 250px;
-    max-width: 100%;
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
 }
 
-.linkedin-card{
-    background-color: #24292f;
-    border-radius: 12px;
-    overflow: hidden;
-    transition: transform 0.2s ease;
+/* ======== MOLDURA DA PRIMEIRA TELA ======== */
+.moldura {
+  max-width: var(--largura-maxima);
+  min-height: calc(100vh - 48px);
+  margin: 0 auto;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
 }
 
-.linkedin-card-link{
-    height: 100%;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    color: #fff;
-    padding: 20px;
-    text-align: center;
+/* ======== BARRA DO TOPO ======== */
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background-color: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  padding: 14px 20px;
 }
 
-.linkedin-avatar{
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #fff;
-    margin-bottom: 12px;
+.topo-nome {
+  font-family: var(--fonte-mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
 }
 
-.linkedin-name{
-    font-size: 1.1rem;
-    margin-bottom: 8px;
+.topo-links {
+  display: flex;
+  gap: 24px;
 }
 
-.linkedin-role{
+.topo-links a {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.topo-links a:hover {
+  color: var(--texto);
+}
+
+/* ======== HERO: FOTO + TEXTO ======== */
+.hero {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  align-items: center;
+  gap: 64px;
+  padding: 64px 48px;
+}
+
+.hero-foto {
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 30%;
+  filter: grayscale(0.35) contrast(1.05);
+  border: 1px solid var(--linha);
+}
+
+.hero-local {
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  margin-bottom: 12px;
+}
+
+.hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+
+.hero-resumo {
+  max-width: 56ch;
+  font-size: 1.1rem;
+  color: var(--texto-suave);
+  margin-bottom: 16px;
+}
+
+.hero-status {
+  font-size: 0.95rem;
+  color: var(--acento);
+  margin-bottom: 28px;
+}
+
+.hero-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.botao {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-pequeno);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.botao:hover {
+  border-color: var(--texto-suave);
+}
+
+.botao-principal {
+  background-color: var(--texto);
+  border-color: var(--texto);
+  color: var(--fundo);
+}
+
+.botao-principal:hover {
+  background-color: var(--acento);
+  border-color: var(--acento);
+}
+
+/* ======== FAIXA DE TECNOLOGIAS ======== */
+.faixa {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  background-color: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  padding: 22px 28px;
+}
+
+.faixa-titulo {
+  font-family: var(--fonte-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+  margin-bottom: 6px;
+}
+
+.faixa-lista {
+  font-size: 0.95rem;
+}
+
+/* ======== SEÇÕES ======== */
+main {
+  max-width: var(--largura-maxima);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.secao {
+  padding-top: 112px;
+}
+
+.secao-titulo {
+  font-family: var(--fonte-mono);
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--linha);
+}
+
+/* ======== LISTA DE PROJETOS ======== */
+.projetos {
+  list-style: none;
+}
+
+.projeto {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 32px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.projeto-ano {
+  font-family: var(--fonte-mono);
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+  padding-top: 4px;
+}
+
+.projeto h3 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.projeto-corpo p {
+  max-width: 62ch;
+  color: var(--texto-suave);
+}
+
+.projeto-corpo .projeto-stack {
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  color: var(--texto);
+  margin-top: 12px;
+}
+
+.projeto-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.projeto-links a {
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-decoration-color: var(--linha);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.projeto-links a:hover {
+  text-decoration-color: var(--acento);
+}
+
+/* ======== SOBRE ======== */
+.sobre-conteudo {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 64px;
+  padding-top: 32px;
+}
+
+.sobre-texto p {
+  max-width: 60ch;
+  font-size: 1.1rem;
+  color: var(--texto-suave);
+  margin-bottom: 20px;
+}
+
+.gato {
+  align-self: start;
+}
+
+.gato img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--raio-grande);
+}
+
+.gato figcaption {
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  margin-top: 10px;
+}
+
+/* ======== CONTATO ======== */
+.contato-texto {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding-top: 32px;
+  margin-bottom: 20px;
+}
+
+.contato-lista {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+.contato-lista a {
+  text-decoration: underline;
+  text-decoration-color: var(--linha);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.contato-lista a:hover {
+  text-decoration-color: var(--acento);
+}
+
+/* ======== RODAPÉ ======== */
+.rodape {
+  max-width: var(--largura-maxima);
+  margin: 112px auto 0;
+  padding: 24px 16px 8px;
+  border-top: 1px solid var(--linha);
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+/* ======== TABLET ======== */
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 48px 16px;
+  }
+
+  .hero-foto {
+    width: 180px;
+    height: 180px;
+  }
+
+  .sobre-conteudo {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .gato {
+    max-width: 300px;
+  }
+}
+
+/* ======== CELULAR ======== */
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .moldura {
+    min-height: auto;
+    padding: 10px;
+  }
+
+  .topo {
+    padding: 12px 14px;
+  }
+
+  .topo-links {
+    gap: 14px;
+  }
+
+  .topo-links a {
     font-size: 0.85rem;
-    color: #d6e8fa;
-    margin-bottom: 8px;
+  }
+
+  .faixa {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .secao {
+    padding-top: 80px;
+  }
+
+  .projeto {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .projeto-links {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 20px;
+    padding-top: 8px;
+  }
 }
 
-.linkedin-university{
-    font-size: 0.8rem;
-    color: #a9cdf0;
+@media (max-width: 380px) {
+  .topo-nome {
+    display: none;
+  }
 }
 
-.github-card{
-    background-color: #24292f;
-    border-radius: 12px;
-    overflow: hidden;
-    transition: transform 0.2s ease;
-}
-
-.github-card-link{
-    height: 100%;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    color: #fff;
-    padding: 20px;
-}
-
-.github-avatar{
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #fff;
-    margin-bottom: 12px;
-}
-
-.github-name{
-    font-size: 1.25rem;
-    margin-bottom: 4px;
-}
-
-.github-role{
-    font-size: 0.9rem;
-    color: #c9d1d9;
-    margin-bottom: 8px;
-}
-
-.github-username{
-    font-size: 0.85rem;
-    color: #58a6ff;
-}
-
-#chiquinho{
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-    display: block;
-    border-radius: 12px;
-}
-
-.cat-card{
-    position: relative;
-}
-
-.cat-caption{
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    margin-top: 8px;
-    white-space: nowrap;
-    font-size: 0.9rem;
-    font-weight: bold;
-    color: #000;
-}
-
-@media (max-width: 600px){
-    main{
-        padding: 24px 16px;
-    }
-
-    .li-links{
-        width: 100%;
-        max-width: 280px;
-    }
-}
-
-@media (max-width: 360px){
-    .cat-caption{
-        white-space: normal;
-        width: 90%;
-    }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
