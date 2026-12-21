@@ -59,6 +59,45 @@ img {
   padding: 16px;
   display: flex;
   flex-direction: column;
+  position: relative;
+  overflow: hidden;
+
+  /* Posição da luz. O script.js troca esses valores quando o mouse mexe */
+  --luz-x: 30%;
+  --luz-y: 45%;
+}
+
+/* Tudo que tem dentro da moldura fica por cima do fundo */
+.moldura > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ======== FUNDO COM PONTOS E LUZ ======== */
+.moldura > .fundo-pontos,
+.moldura > .fundo-luz {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Grade de pontos bem apagada que cobre a primeira tela toda */
+.fundo-pontos {
+  background-image: radial-gradient(circle, rgba(236, 235, 230, 0.09) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+/* Mesma grade, mas com pontos na cor de acento e um brilho suave.
+   A máscara deixa ela visível só num círculo em volta da luz */
+.fundo-luz {
+  background-image:
+    radial-gradient(circle, rgba(212, 216, 138, 0.75) 1px, transparent 1.5px),
+    radial-gradient(420px circle at var(--luz-x) var(--luz-y), rgba(212, 216, 138, 0.07), transparent 70%);
+  background-size: 22px 22px, 100% 100%;
+  -webkit-mask-image: radial-gradient(260px circle at var(--luz-x) var(--luz-y), #000 0%, transparent 100%);
+  mask-image: radial-gradient(260px circle at var(--luz-x) var(--luz-y), #000 0%, transparent 100%);
+  transition: opacity 0.4s ease;
 }
 
 /* ======== BARRA DO TOPO ======== */
@@ -382,6 +421,10 @@ main {
   .moldura {
     min-height: auto;
     padding: 10px;
+
+    /* No celular não tem mouse: a luz fica parada atrás da foto */
+    --luz-x: 30%;
+    --luz-y: 20%;
   }
 
   .topo {
