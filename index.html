@@ -177,21 +177,29 @@
     <section class="secao contato" id="contato">
       <h2 class="secao-titulo">Contato</h2>
       <p class="contato-texto">Quer conversar sobre uma vaga ou um projeto? Me chama no LinkedIn.</p>
-      <!-- Quando o mouse entra no Contato, as setas se desenham e apontam pros links -->
+      <!-- Filtro que deixa o traço das setas meio tremido, como lápis -->
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+        <filter id="traco-lapis">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" />
+          <feDisplacementMap in="SourceGraphic" scale="1.6" />
+        </filter>
+      </svg>
+
+      <!-- Quando o mouse chega perto dos links, as setas se desenham e apontam pra eles -->
       <ul class="contato-lista">
         <li class="contato-item">
           <span class="contato-nota">pra vagas e conversas</span>
-          <svg class="contato-seta" viewBox="0 0 92 58" aria-hidden="true">
-            <path d="M88 50 C 58 54, 22 44, 12 8" />
-            <path d="M3 18 L 12 4 L 22 16" />
+          <svg class="contato-seta" viewBox="0 0 130 64" aria-hidden="true">
+            <path d="M126 52 C 104 60, 78 58, 60 50 C 44 43, 46 28, 57 31 C 67 34, 58 50, 42 46 C 26 42, 17 26, 16 7" />
+            <path d="M7 17 L 16 4 L 25 16" />
           </svg>
           <a href="https://www.linkedin.com/in/pablo-renan-nichterwistz-b498ab2a2/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </li>
         <li class="contato-item">
           <span class="contato-nota">o código tá todo aqui</span>
-          <svg class="contato-seta" viewBox="0 0 92 58" aria-hidden="true">
-            <path d="M88 48 C 52 56, 18 36, 14 8" />
-            <path d="M5 19 L 14 4 L 23 17" />
+          <svg class="contato-seta" viewBox="0 0 130 64" aria-hidden="true">
+            <path d="M126 50 C 100 59, 66 60, 46 50 C 28 41, 20 26, 18 7" />
+            <path d="M9 18 L 18 4 L 27 16" />
           </svg>
           <a href="https://github.com/pablorenan-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
         </li>

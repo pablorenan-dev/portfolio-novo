@@ -364,7 +364,7 @@ main {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 48px 168px;
+  gap: 48px 230px;
   padding-top: 4px;
   padding-bottom: 52px;
 }
@@ -392,8 +392,8 @@ main {
 
 .contato-nota {
   position: absolute;
-  left: 118px;
-  top: calc(100% + 44px);
+  left: 152px;
+  top: calc(100% + 46px);
   font-family: var(--fonte-mono);
   font-style: italic;
   font-size: 0.95rem;
@@ -408,25 +408,26 @@ main {
   position: absolute;
   left: 22px;
   top: calc(100% + 2px);
-  width: 92px;
-  height: 58px;
+  width: 130px;
+  height: 64px;
   overflow: visible;
+  filter: url(#traco-lapis);
 }
 
 .contato-seta path {
   fill: none;
   stroke: var(--acento);
-  stroke-width: 2;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 160;
-  stroke-dashoffset: 160;
-  transition: stroke-dashoffset 0.5s ease;
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  transition: stroke-dashoffset 0.7s ease;
 }
 
 /* A ponta da seta só é desenhada depois da linha */
 .contato-seta path + path {
-  transition-delay: 0.4s;
+  transition-delay: 0.55s;
 }
 
 /* O segundo link desenha um pouquinho depois do primeiro */
@@ -435,21 +436,23 @@ main {
 }
 
 .contato-item + .contato-item .contato-seta path + path {
-  transition-delay: 0.55s;
+  transition-delay: 0.7s;
 }
 
 .contato-item + .contato-item .contato-nota {
   transition-delay: 0.6s;
 }
 
-/* Mouse dentro do Contato: desenha as setas e mostra as notas */
-.contato:hover .contato-seta path,
-.contato:focus-within .contato-seta path {
+/* Mouse na frase ou nos links: desenha as setas e mostra as notas */
+.contato-texto:hover ~ .contato-lista .contato-seta path,
+.contato-lista:hover .contato-seta path,
+.contato-lista:focus-within .contato-seta path {
   stroke-dashoffset: 0;
 }
 
-.contato:hover .contato-nota,
-.contato:focus-within .contato-nota {
+.contato-texto:hover ~ .contato-lista .contato-nota,
+.contato-lista:hover .contato-nota,
+.contato-lista:focus-within .contato-nota {
   opacity: 1;
   transform: translateY(0);
 }
@@ -572,7 +575,14 @@ main {
     gap: 72px;
   }
 
+  .contato-seta {
+    width: 110px;
+    height: 54px;
+  }
+
   .contato-nota {
+    left: 128px;
+    top: calc(100% + 40px);
     font-size: 0.85rem;
   }
 
