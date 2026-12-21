@@ -126,6 +126,40 @@ def desenhar_arvore():
     return imagem
 
 
+# Simulador de AFND: dois estados, a seta entre eles e a volta no primeiro
+def desenhar_automato():
+    imagem = Image.new("L", (520, 520), 0)
+    lapis = ImageDraw.Draw(imagem)
+    lapis.arc((42, 120, 178, 290), 150, 390, fill=130, width=18)
+    lapis.line((190, 320, 300, 320), fill=130, width=16)
+    lapis.polygon([(290, 285), (335, 320), (290, 355)], fill=130)
+    lapis.ellipse((30, 240, 190, 400), fill=60, outline=255, width=26)
+    lapis.ellipse((340, 240, 500, 400), fill=60, outline=255, width=26)
+    lapis.ellipse((388, 288, 452, 352), fill=255)
+    return imagem
+
+
+# Lista de projetos: quatro janelinhas
+def desenhar_janelas():
+    imagem = Image.new("L", (520, 520), 0)
+    lapis = ImageDraw.Draw(imagem)
+    for x in (40, 280):
+        for y in (70, 280):
+            lapis.rounded_rectangle((x, y, x + 200, y + 170), 20, fill=95)
+            lapis.rounded_rectangle((x, y, x + 200, y + 45), 20, fill=255)
+    return imagem
+
+
+# Contato: um envelope
+def desenhar_carta():
+    imagem = Image.new("L", (520, 520), 0)
+    lapis = ImageDraw.Draw(imagem)
+    lapis.rounded_rectangle((30, 110, 490, 410), 28, fill=110)
+    lapis.rounded_rectangle((30, 110, 490, 410), 28, outline=255, width=22)
+    lapis.line([(48, 135), (260, 290), (472, 135)], fill=255, width=26, joint="curve")
+    return imagem
+
+
 def gerar_projeto(imagem):
     tudo = Image.new("L", imagem.size, 255)
     return LADO_DO_PROJETO, LADO_DO_PROJETO, virar_numeros(imagem, tudo, LADO_DO_PROJETO, LADO_DO_PROJETO, 1.0)
@@ -149,6 +183,9 @@ conteudo += escrever("RETRATO_PABLO", *gerar_pablo()) + "\n"
 conteudo += escrever("RETRATO_CHIQUINHO", *gerar_chiquinho()) + "\n"
 conteudo += escrever("DESENHO_UGD", *gerar_projeto(desenhar_ugd())) + "\n"
 conteudo += escrever("DESENHO_HISS_HAVOC", *gerar_projeto(desenhar_hiss_havoc())) + "\n"
-conteudo += escrever("DESENHO_ARVORE", *gerar_projeto(desenhar_arvore()))
+conteudo += escrever("DESENHO_ARVORE", *gerar_projeto(desenhar_arvore())) + "\n"
+conteudo += escrever("DESENHO_AUTOMATO", *gerar_projeto(desenhar_automato())) + "\n"
+conteudo += escrever("DESENHO_JANELAS", *gerar_projeto(desenhar_janelas())) + "\n"
+conteudo += escrever("DESENHO_CARTA", *gerar_projeto(desenhar_carta()))
 (PASTA / "retratos.js").write_text(conteudo, encoding="utf-8")
 print("retratos.js gerado")

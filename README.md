@@ -24,3 +24,7 @@ A versão em inglês fica em `en/index.html`. Mudou um texto no `index.html`, mu
 ## Cobra do Hiss Havoc
 
 A `projetos/cobra.png` foi desenhada com o código do próprio jogo. O `cobra.js` escolhe qual quadro mostrar.
+
+## Menu
+
+No PC o menu fica na lateral e no celular vira uma barra no topo (é o mesmo HTML, quem muda é o `style.css`). O `menu.js` marca a parte da página que está na tela e troca o desenho de pontos. Entrou uma parte nova no menu? Coloque o `id` dela em `DESENHOS_DO_MENU`.
