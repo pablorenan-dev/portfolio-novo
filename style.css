@@ -364,11 +364,12 @@ main {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 88px 260px;
-  padding-top: 72px;
+  gap: 48px 112px;
+  padding-top: 4px;
+  padding-bottom: 76px;
 }
 
-/* Cada link tem em cima, à direita, uma notinha e uma seta apontando pra ele */
+/* Cada link tem embaixo uma notinha e uma seta subindo até ele */
 .contato-item {
   position: relative;
   width: fit-content;
@@ -391,8 +392,8 @@ main {
 
 .contato-nota {
   position: absolute;
-  left: calc(100% + 78px);
-  top: -58px;
+  left: 4px;
+  top: calc(100% + 50px);
   font-family: var(--fonte-mono);
   font-style: italic;
   font-size: 0.85rem;
@@ -405,10 +406,10 @@ main {
 
 .contato-seta {
   position: absolute;
-  left: calc(100% + 4px);
-  top: -52px;
-  width: 72px;
-  height: 56px;
+  left: 10px;
+  top: calc(100% + 2px);
+  width: 64px;
+  height: 48px;
   overflow: visible;
 }
 
@@ -568,11 +569,10 @@ main {
 
   .contato-lista {
     flex-direction: column;
-    gap: 80px;
+    gap: 96px;
   }
 
   .contato-nota {
-    left: calc(100% + 76px);
     font-size: 0.78rem;
   }
 
