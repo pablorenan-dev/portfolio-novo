@@ -34,6 +34,42 @@ function adicionarEventoDaLuz() {
   });
 }
 
+// ======== SETAS DO CONTATO NO CELULAR ========
+
+// No PC as setas aparecem com o mouse (isso é só CSS).
+// No celular não tem mouse, então elas se desenham quando a pessoa rola a tela até os links.
+function adicionarEventoDasSetasNoCelular() {
+  const listaDeContatos = document.querySelector(".contato-lista");
+  const temMouse = window.matchMedia("(hover: hover)").matches;
+
+  if (listaDeContatos === null) {
+    return;
+  }
+  if (temMouse === true) {
+    return;
+  }
+
+  // Navegador muito antigo sem IntersectionObserver: mostra as setas direto
+  if ("IntersectionObserver" in window === false) {
+    listaDeContatos.classList.add("setas-visiveis");
+    return;
+  }
+
+  // Fica "olhando" a lista e avisa quando pelo menos metade dela aparece na tela
+  const observador = new IntersectionObserver(function (entradas) {
+    entradas.forEach(function (entrada) {
+      if (entrada.isIntersecting === true) {
+        listaDeContatos.classList.add("setas-visiveis");
+        // Já desenhou uma vez, não precisa mais observar
+        observador.disconnect();
+      }
+    });
+  }, { threshold: 0.5 });
+
+  observador.observe(listaDeContatos);
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   adicionarEventoDaLuz();
+  adicionarEventoDasSetasNoCelular();
 });
