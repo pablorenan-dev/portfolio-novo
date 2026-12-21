@@ -6,6 +6,8 @@
 
 const COR_DO_PONTO = "#ecebe6";
 const COR_DOS_OLHOS = "#d4d88a";
+// Espaço, em pixels, que fica sempre vazio em volta de cada canvas
+const FOLGA_DA_BORDA = 3;
 
 // Diz se a tela é de celular ou tablet em pé (mesmo tamanho usado no style.css)
 function telaPequena() {
@@ -78,9 +80,17 @@ function tirarPontosInvisiveis(pontos) {
 }
 
 // Coloca um ponto no caminho que o pincel vai pintar
-function adicionarPontoNoDesenho(pincel, x, y, raio) {
-  pincel.moveTo(x + raio, y);
-  pincel.arc(x, y, raio, 0, Math.PI * 2);
+// Quem encosta na borda do canvas não é desenhado: o navegador às vezes deixa
+// um pedacinho desse ponto preso do lado de fora, mesmo depois de apagar tudo
+function adicionarPontoNoDesenho(medidas, x, y, raio) {
+  const distanciaDaBorda = Math.min(x, y, medidas.largura - x, medidas.altura - y);
+
+  if (distanciaDaBorda - raio < FOLGA_DA_BORDA) {
+    return;
+  }
+
+  medidas.pincel.moveTo(x + raio, y);
+  medidas.pincel.arc(x, y, raio, 0, Math.PI * 2);
 }
 
 // Chama a função quando a largura da janela muda.
@@ -183,7 +193,7 @@ function desenharTopo(tempo) {
     ponto.x = ponto.inicioX + (ponto.casaX - ponto.inicioX) * caminho + curva;
     ponto.y = ponto.inicioY + (ponto.casaY - ponto.inicioY) * caminho - curva;
     ponto.raio = ponto.inicioRaio + (ponto.casaRaio - ponto.inicioRaio) * caminho;
-    adicionarPontoNoDesenho(pincel, ponto.x, ponto.y, ponto.raio);
+    adicionarPontoNoDesenho(topo.medidas, ponto.x, ponto.y, ponto.raio);
   });
   pincel.fill();
 }
@@ -559,7 +569,7 @@ function desenharChiquinho(abertura) {
   pincel.beginPath();
   chiquinho.pontos.forEach(function (ponto) {
     if (ponto.olho === null) {
-      adicionarPontoNoDesenho(pincel, ponto.x, ponto.y, ponto.raio);
+      adicionarPontoNoDesenho(chiquinho.medidas, ponto.x, ponto.y, ponto.raio);
     }
   });
   pincel.fill();
@@ -570,7 +580,7 @@ function desenharChiquinho(abertura) {
     if (ponto.olho !== null) {
       const raio = calcularRaioDoPontoDoOlho(ponto, abertura);
       if (raio > 0) {
-        adicionarPontoNoDesenho(pincel, ponto.x, ponto.y, raio);
+        adicionarPontoNoDesenho(chiquinho.medidas, ponto.x, ponto.y, raio);
       }
     }
   });

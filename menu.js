@@ -103,11 +103,12 @@ function desenhoDoMenuAparece() {
 
 // Calcula onde cada ponto do desenho fica, com o desenho no meio do canvas
 function criarDestinosDoMenu(retrato) {
-  // O maior tamanho que cabe sem esticar o desenho
-  let altura = menu.medidas.altura;
+  // O maior tamanho que cabe sem esticar o desenho e sem encostar na borda
+  const larguraLivre = menu.medidas.largura - FOLGA_DA_BORDA * 2;
+  let altura = menu.medidas.altura - FOLGA_DA_BORDA * 2;
   let largura = altura * (retrato.colunas / retrato.linhas);
-  if (largura > menu.medidas.largura) {
-    largura = menu.medidas.largura;
+  if (largura > larguraLivre) {
+    largura = larguraLivre;
     altura = largura * (retrato.linhas / retrato.colunas);
   }
 
@@ -171,7 +172,7 @@ function desenharMenu(tempo) {
     ponto.x = ponto.inicioX + (ponto.casaX - ponto.inicioX) * caminho;
     ponto.y = ponto.inicioY + (ponto.casaY - ponto.inicioY) * caminho;
     ponto.raio = ponto.inicioRaio + (ponto.casaRaio - ponto.inicioRaio) * caminho;
-    adicionarPontoNoDesenho(pincel, ponto.x, ponto.y, ponto.raio);
+    adicionarPontoNoDesenho(menu.medidas, ponto.x, ponto.y, ponto.raio);
   });
   pincel.fill();
 }
