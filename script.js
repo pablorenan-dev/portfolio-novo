@@ -69,7 +69,79 @@ function adicionarEventoDasSetasNoCelular() {
   observador.observe(listaDeContatos);
 }
 
+// ======== VÍDEOS DOS PROJETOS ========
+
+// Toca o vídeo. Se o navegador não deixar (ex.: modo economia de bateria), fica a imagem parada
+async function tocarVideo(video) {
+  try {
+    await video.play();
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+// Deixa o texto do botão igual ao estado do vídeo
+function adicionarEventosDoBotaoDoVideo(video, botao) {
+  video.addEventListener("play", function () {
+    botao.textContent = "Pausar";
+  });
+
+  video.addEventListener("pause", function () {
+    botao.textContent = "Tocar";
+  });
+
+  botao.addEventListener("click", function () {
+    if (video.paused === true) {
+      video.dataset.pausadoPelaPessoa = "nao";
+      tocarVideo(video);
+    } else {
+      // Guarda que foi a pessoa que pausou, pra não voltar a tocar sozinho
+      video.dataset.pausadoPelaPessoa = "sim";
+      video.pause();
+    }
+  });
+}
+
+// Cada vídeo só toca enquanto está aparecendo na tela, e só é baixado nessa hora
+function adicionarEventosDosVideos() {
+  const videos = document.querySelectorAll(".destaque-video");
+  const querMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  videos.forEach(function (video) {
+    const botao = video.closest(".destaque-midia").querySelector(".destaque-pausa");
+    adicionarEventosDoBotaoDoVideo(video, botao);
+  });
+
+  // Quem pediu menos animação vê a imagem parada e só toca se clicar no botão
+  if (querMenosAnimacao === true) {
+    return;
+  }
+  if ("IntersectionObserver" in window === false) {
+    return;
+  }
+
+  const observador = new IntersectionObserver(function (entradas) {
+    entradas.forEach(function (entrada) {
+      const video = entrada.target;
+
+      if (entrada.isIntersecting === false) {
+        video.pause();
+        return;
+      }
+      if (video.dataset.pausadoPelaPessoa === "sim") {
+        return;
+      }
+      tocarVideo(video);
+    });
+  }, { threshold: 0.4 });
+
+  videos.forEach(function (video) {
+    observador.observe(video);
+  });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   adicionarEventoDaLuz();
   adicionarEventoDasSetasNoCelular();
+  adicionarEventosDosVideos();
 });

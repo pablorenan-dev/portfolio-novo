@@ -68,32 +68,97 @@
     <section class="secao" id="projetos">
       <h2 class="secao-titulo">Projetos em destaque</h2>
 
+      <!-- Destaques: vídeo gravado do próprio projeto. O script.js toca quando aparece na tela -->
+      <div class="destaques">
+
+        <article class="destaque">
+          <div class="destaque-midia">
+            <a href="https://ugd.nichterwistz.com/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <video class="destaque-video" poster="./projetos/ugd.jpg" width="1200" height="750" muted loop playsinline preload="none">
+                <source src="./projetos/ugd.mp4" type="video/mp4">
+                <source src="./projetos/ugd.webm" type="video/webm">
+              </video>
+            </a>
+            <button class="destaque-pausa" type="button" aria-label="Tocar ou pausar o vídeo do UGD">Tocar</button>
+          </div>
+          <div class="destaque-info">
+            <div class="destaque-texto">
+              <h3>UGD · Demandas com o Chiquinho</h3>
+              <p>
+                Kanban e calendário pra organizar trabalhos, provas e leituras da faculdade.
+                Tem plano de foco, pomodoro, lembretes pelo Telegram e um servidor MCP pra IAs consultarem as demandas com permissão.
+              </p>
+              <p class="projeto-stack">React · TypeScript · Vite · Supabase · Vitest</p>
+            </div>
+            <div class="projeto-links">
+              <a href="https://ugd.nichterwistz.com/" target="_blank" rel="noopener noreferrer">Acessar</a>
+              <a href="https://github.com/pablorenan-dev/unisc-gerenciador-demandas" target="_blank" rel="noopener noreferrer">Código</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="destaque">
+          <div class="destaque-midia">
+            <a href="https://pablorenan-dev.github.io/hiss-havoc/dist/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <video class="destaque-video" poster="./projetos/hiss-havoc.jpg" width="960" height="600" muted loop playsinline preload="none">
+                <source src="./projetos/hiss-havoc.mp4" type="video/mp4">
+                <source src="./projetos/hiss-havoc.webm" type="video/webm">
+              </video>
+            </a>
+            <button class="destaque-pausa" type="button" aria-label="Tocar ou pausar o vídeo do Hiss Havoc">Tocar</button>
+          </div>
+          <div class="destaque-info">
+            <div class="destaque-texto">
+              <h3>Hiss Havoc</h3>
+              <p>
+                FPS 3D de sobrevivência por ondas que roda direto no navegador.
+                Cobras gigantes, chefes, loja de armas e co-op pra até 4 jogadores com conexão direta entre navegadores.
+              </p>
+              <p class="projeto-stack">JavaScript · 3D no navegador · Multiplayer P2P</p>
+            </div>
+            <div class="projeto-links">
+              <a href="https://pablorenan-dev.github.io/hiss-havoc/dist/" target="_blank" rel="noopener noreferrer">Jogar</a>
+              <a href="https://github.com/pablorenan-dev/hiss-havoc" target="_blank" rel="noopener noreferrer">Código</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="destaque">
+          <div class="destaque-midia">
+            <a href="https://pablorenan-dev.github.io/arvore-3d/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <video class="destaque-video" poster="./projetos/arvore-3d.jpg" width="1120" height="700" muted loop playsinline preload="none">
+                <source src="./projetos/arvore-3d.mp4" type="video/mp4">
+                <source src="./projetos/arvore-3d.webm" type="video/webm">
+              </video>
+            </a>
+            <button class="destaque-pausa" type="button" aria-label="Tocar ou pausar o vídeo da Árvore 3D">Tocar</button>
+          </div>
+          <div class="destaque-info">
+            <div class="destaque-texto">
+              <h3>Árvore 3D</h3>
+              <p>
+                Árvore genealógica em 3D no navegador: dá pra girar a árvore, clicar nos antepassados e ver a ficha de cada um, com história, fotos e fontes.
+                Tem fluxograma por gerações, busca e importador de GEDCOM. A família do vídeo é inventada.
+              </p>
+              <p class="projeto-stack">JavaScript · Three.js · Cloudflare Workers</p>
+            </div>
+            <div class="projeto-links">
+              <a href="https://pablorenan-dev.github.io/arvore-3d/" target="_blank" rel="noopener noreferrer">Acessar</a>
+              <a href="https://github.com/pablorenan-dev/arvore-3d" target="_blank" rel="noopener noreferrer">Código</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Os outros projetos, em lista compacta -->
       <ol class="projetos">
 
         <li class="projeto">
           <span class="projeto-ano">2026</span>
+          <h3>MotoGest</h3>
           <div class="projeto-corpo">
-            <h3>UGD · Demandas com o Chiquinho</h3>
-            <p>
-              Kanban e calendário pra organizar trabalhos, provas e leituras da faculdade.
-              Tem plano de foco, pomodoro, lembretes pelo Telegram e um servidor MCP pra IAs consultarem as demandas com permissão.
-            </p>
-            <p class="projeto-stack">React · TypeScript · Vite · Supabase · Vitest</p>
-          </div>
-          <div class="projeto-links">
-            <a href="https://ugd.nichterwistz.com/" target="_blank" rel="noopener noreferrer">Acessar</a>
-            <a href="https://github.com/pablorenan-dev/unisc-gerenciador-demandas" target="_blank" rel="noopener noreferrer">Código</a>
-          </div>
-        </li>
-
-        <li class="projeto">
-          <span class="projeto-ano">2026</span>
-          <div class="projeto-corpo">
-            <h3>MotoGest</h3>
-            <p>
-              Sistema de gestão pra oficinas de motos: estoque, serviços, vendas, relatórios e atendimento pelo WhatsApp.
-              Projeto do Laboratório de Empreendedorismo e Práticas Comunitárias da UNISC.
-            </p>
+            <p>Gestão pra oficinas de motos: estoque, serviços, vendas e atendimento pelo WhatsApp. Projeto do Laboratório de Empreendedorismo da UNISC.</p>
             <p class="projeto-stack">Node.js · Express · PostgreSQL · JWT · WhatsApp (Baileys)</p>
           </div>
           <div class="projeto-links">
@@ -104,44 +169,9 @@
 
         <li class="projeto">
           <span class="projeto-ano">2026</span>
+          <h3>TeOrganiza</h3>
           <div class="projeto-corpo">
-            <h3>Hiss Havoc</h3>
-            <p>
-              FPS 3D de sobrevivência por ondas que roda direto no navegador.
-              Cobras gigantes, chefes, loja de armas e co-op pra até 4 jogadores com conexão direta entre navegadores.
-            </p>
-            <p class="projeto-stack">JavaScript · 3D no navegador · Multiplayer P2P</p>
-          </div>
-          <div class="projeto-links">
-            <a href="https://pablorenan-dev.github.io/hiss-havoc/dist/" target="_blank" rel="noopener noreferrer">Jogar</a>
-            <a href="https://github.com/pablorenan-dev/hiss-havoc" target="_blank" rel="noopener noreferrer">Código</a>
-          </div>
-        </li>
-
-        <li class="projeto">
-          <span class="projeto-ano">2026</span>
-          <div class="projeto-corpo">
-            <h3>Árvore 3D</h3>
-            <p>
-              Árvore genealógica em 3D no navegador: dá pra girar a árvore, clicar nos antepassados e ver a ficha de cada um, com história, fotos e fontes.
-              Tem fluxograma por gerações, busca, português e inglês, importador de GEDCOM e senha opcional pra deixar só pra família.
-            </p>
-            <p class="projeto-stack">JavaScript · Three.js · Cloudflare Workers</p>
-          </div>
-          <div class="projeto-links">
-            <a href="https://pablorenan-dev.github.io/arvore-3d/" target="_blank" rel="noopener noreferrer">Acessar</a>
-            <a href="https://github.com/pablorenan-dev/arvore-3d" target="_blank" rel="noopener noreferrer">Código</a>
-          </div>
-        </li>
-
-        <li class="projeto">
-          <span class="projeto-ano">2026</span>
-          <div class="projeto-corpo">
-            <h3>TeOrganiza</h3>
-            <p>
-              Sistema desktop pra organizar um CTG: cadastro de pessoas e instrutores, mensalidades, caixa de eventos, vaquinhas, estoque e agenda das invernadas.
-              Organizado em módulos e camadas (tela, regras e repositório), com testes unitários.
-            </p>
+            <p>Sistema desktop pra organizar um CTG: pessoas, mensalidades, caixa de eventos, estoque e agenda das invernadas, com testes unitários.</p>
             <p class="projeto-stack">Java · Swing · Supabase · JUnit · Maven</p>
           </div>
           <div class="projeto-links">
@@ -151,11 +181,9 @@
 
         <li class="projeto">
           <span class="projeto-ano">2026</span>
+          <h3>Simulador de AFND</h3>
           <div class="projeto-corpo">
-            <h3>Simulador de AFND</h3>
-            <p>
-              Trabalho de Computabilidade: monta um autômato finito não determinístico (com ou sem ε) e executa uma sentença passo a passo, mostrando a árvore de execução.
-            </p>
+            <p>Monta um autômato finito não determinístico e executa uma sentença passo a passo, mostrando a árvore de execução.</p>
             <p class="projeto-stack">JavaScript · Cytoscape.js</p>
           </div>
           <div class="projeto-links">
@@ -165,11 +193,9 @@
 
         <li class="projeto">
           <span class="projeto-ano">2026</span>
+          <h3>ChatBot com NLP</h3>
           <div class="projeto-corpo">
-            <h3>ChatBot com NLP</h3>
-            <p>
-              Trabalho da UNISC: um chatbot que entende a intenção da frase (consultar saldo, fazer pix, se despedir) usando processamento de linguagem natural e um modelo de classificação.
-            </p>
+            <p>Chatbot que entende a intenção da frase (consultar saldo, fazer pix, se despedir) com um modelo de classificação.</p>
             <p class="projeto-stack">Python · scikit-learn</p>
           </div>
           <div class="projeto-links">
@@ -179,11 +205,9 @@
 
         <li class="projeto">
           <span class="projeto-ano">2025</span>
+          <h3>Sistema de Comandas</h3>
           <div class="projeto-corpo">
-            <h3>Sistema de Comandas</h3>
-            <p>
-              Sistema web de mesas e comandas pro restaurante do Senac, consumindo uma API própria feita em C#.
-            </p>
+            <p>Mesas e comandas pro restaurante do Senac, consumindo uma API própria feita em C#.</p>
             <p class="projeto-stack">JavaScript · C# · ASP.NET</p>
           </div>
           <div class="projeto-links">
