@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<!-- Desenha a imagem que aparece quando alguém manda o link do site (imagem-do-link.png).
+     Só precisa refazer se trocar a foto ou o texto: abra este arquivo no navegador
+     e tire um print da área de 1200 x 630. -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex">
+  <title>Imagem do link</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    body {
+      width: 1200px;
+      height: 630px;
+      display: flex;
+      align-items: center;
+      gap: 64px;
+      justify-content: center;
+      background-color: #0d0e0e;
+      color: #ecebe6;
+      font-family: "IBM Plex Sans", sans-serif;
+    }
+
+    canvas {
+      width: 448px;
+      height: 448px;
+      flex-shrink: 0;
+    }
+
+    .texto {
+      width: 480px;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 84px;
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+
+    .cargo {
+      font-size: 34px;
+      color: #d4d88a;
+      margin-bottom: 44px;
+    }
+
+    .site {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 26px;
+      color: #a09f99;
+    }
+  </style>
+</head>
+<body>
+  <canvas width="896" height="896"></canvas>
+  <div class="texto">
+    <h1>Pablo Renan Nichterwistz</h1>
+    <p class="cargo">Desenvolvedor Full Stack</p>
+    <p class="site">nichterwistz.com</p>
+  </div>
+
+  <script src="../retratos.js"></script>
+  <script>
+    // Desenha a foto em pontos, um ponto pra cada número do retratos.js
+    const canvas = document.querySelector("canvas");
+    const pincel = canvas.getContext("2d");
+    const espaco = canvas.width / RETRATO_PABLO.colunas;
+    pincel.fillStyle = "#ecebe6";
+
+    for (let linha = 0; linha < RETRATO_PABLO.linhas; linha++) {
+      for (let coluna = 0; coluna < RETRATO_PABLO.colunas; coluna++) {
+        const numero = Number(RETRATO_PABLO.numeros[linha * RETRATO_PABLO.colunas + coluna]);
+        const raio = Math.sqrt(numero / 9) * espaco * 0.54;
+
+        pincel.beginPath();
+        pincel.arc((coluna + 0.5) * espaco, (linha + 0.5) * espaco, raio, 0, Math.PI * 2);
+        pincel.fill();
+      }
+    }
+  </script>
+</body>
+</html>
