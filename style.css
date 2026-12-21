@@ -364,9 +364,9 @@ main {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 48px 112px;
+  gap: 48px 168px;
   padding-top: 4px;
-  padding-bottom: 44px;
+  padding-bottom: 52px;
 }
 
 /* Cada link tem embaixo uma notinha e uma seta subindo até ele */
@@ -392,11 +392,11 @@ main {
 
 .contato-nota {
   position: absolute;
-  left: 44px;
-  top: calc(100% + 40px);
+  left: 118px;
+  top: calc(100% + 44px);
   font-family: var(--fonte-mono);
   font-style: italic;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   color: var(--acento);
   white-space: nowrap;
   opacity: 0;
@@ -406,10 +406,10 @@ main {
 
 .contato-seta {
   position: absolute;
-  left: 10px;
+  left: 22px;
   top: calc(100% + 2px);
-  width: 64px;
-  height: 40px;
+  width: 92px;
+  height: 58px;
   overflow: visible;
 }
 
@@ -419,8 +419,8 @@ main {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 140;
-  stroke-dashoffset: 140;
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
   transition: stroke-dashoffset 0.5s ease;
 }
 
@@ -573,7 +573,7 @@ main {
   }
 
   .contato-nota {
-    font-size: 0.78rem;
+    font-size: 0.85rem;
   }
 
   .projeto-links {
