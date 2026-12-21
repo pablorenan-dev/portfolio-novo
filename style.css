@@ -364,18 +364,119 @@ main {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 32px;
+  gap: 88px 260px;
+  padding-top: 72px;
 }
 
-.contato-lista a {
+/* Cada link tem em cima, à direita, uma notinha e uma seta apontando pra ele */
+.contato-item {
+  position: relative;
+  width: fit-content;
+}
+
+.contato-item a {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 500;
   text-decoration: underline;
   text-decoration-color: var(--linha);
-  text-underline-offset: 4px;
-  transition: text-decoration-color 0.15s ease;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
 }
 
-.contato-lista a:hover {
+.contato-item a:hover {
+  color: var(--acento);
   text-decoration-color: var(--acento);
+}
+
+.contato-nota {
+  position: absolute;
+  left: calc(100% + 78px);
+  top: -58px;
+  font-family: var(--fonte-mono);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--acento);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease 0.45s, transform 0.3s ease 0.45s;
+}
+
+.contato-seta {
+  position: absolute;
+  left: calc(100% + 4px);
+  top: -52px;
+  width: 72px;
+  height: 56px;
+  overflow: visible;
+}
+
+.contato-seta path {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 140;
+  stroke-dashoffset: 140;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+/* A ponta da seta só é desenhada depois da linha */
+.contato-seta path + path {
+  transition-delay: 0.4s;
+}
+
+/* O segundo link desenha um pouquinho depois do primeiro */
+.contato-item + .contato-item .contato-seta path {
+  transition-delay: 0.15s;
+}
+
+.contato-item + .contato-item .contato-seta path + path {
+  transition-delay: 0.55s;
+}
+
+.contato-item + .contato-item .contato-nota {
+  transition-delay: 0.6s;
+}
+
+/* Mouse dentro do Contato: desenha as setas e mostra as notas */
+.contato:hover .contato-seta path,
+.contato:focus-within .contato-seta path {
+  stroke-dashoffset: 0;
+}
+
+.contato:hover .contato-nota,
+.contato:focus-within .contato-nota {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Celular não tem mouse: as setas já aparecem desenhadas */
+@media (hover: none) {
+  .contato-seta path {
+    stroke-dashoffset: 0;
+  }
+
+  .contato-nota {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Quem pediu menos animação vê tudo pronto, sem o desenho */
+@media (prefers-reduced-motion: reduce) {
+  .contato-seta path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  .contato-nota {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 /* ======== RODAPÉ ======== */
@@ -463,6 +564,16 @@ main {
   .projeto {
     grid-template-columns: 1fr;
     gap: 8px;
+  }
+
+  .contato-lista {
+    flex-direction: column;
+    gap: 80px;
+  }
+
+  .contato-nota {
+    left: calc(100% + 76px);
+    font-size: 0.78rem;
   }
 
   .projeto-links {
