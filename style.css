@@ -339,6 +339,160 @@ main {
   color: var(--texto-suave);
 }
 
+.destaque-texto p + p {
+  margin-top: 10px;
+}
+
+/* ======== MINI SIMULADOR DE AFND ======== */
+.simulador {
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  background-color: var(--superficie);
+  padding: 40px 48px;
+}
+
+.sim-desenho {
+  display: block;
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.sim-desenho text {
+  fill: var(--texto-suave);
+  font-family: var(--fonte-mono);
+  font-size: 20px;
+  text-anchor: middle;
+  transition: fill 0.25s ease;
+}
+
+.sim-desenho path {
+  fill: none;
+  stroke: #55585a;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.25s ease;
+}
+
+.sim-desenho circle {
+  fill: var(--superficie);
+  stroke: #55585a;
+  stroke-width: 2;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+/* Estado aceso: o autômato pode estar nele agora */
+.sim-estado.aceso circle {
+  fill: var(--acento);
+  stroke: var(--acento);
+}
+
+.sim-estado.aceso .sim-final {
+  stroke: var(--fundo);
+}
+
+.sim-estado.aceso text {
+  fill: var(--fundo);
+  font-weight: 500;
+}
+
+/* Seta acesa: foi usada na última letra */
+.sim-seta.aceso path {
+  stroke: var(--acento);
+}
+
+.sim-seta.aceso text {
+  fill: var(--acento);
+}
+
+/* Altura mínima pra página não pular quando o texto muda */
+.sim-leitura {
+  min-height: 116px;
+  padding-top: 28px;
+  text-align: center;
+}
+
+.sim-fita {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  margin-bottom: 12px;
+}
+
+.sim-fita span {
+  width: 26px;
+  padding: 3px 0;
+  border-bottom: 2px solid var(--linha);
+  font-family: var(--fonte-mono);
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.sim-fita .lida {
+  color: var(--texto-suave);
+}
+
+.sim-fita .lendo {
+  color: var(--acento);
+  border-color: var(--acento);
+}
+
+.sim-passo {
+  color: var(--texto-suave);
+}
+
+.sim-resultado {
+  min-height: 1.6em;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.sim-resultado.aceita {
+  color: var(--acento);
+}
+
+.sim-formulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 28px;
+  border-top: 1px solid var(--linha);
+}
+
+.sim-formulario label {
+  font-size: 0.95rem;
+  color: var(--texto-suave);
+}
+
+.sim-formulario input {
+  width: 180px;
+  padding: 10px 14px;
+  border: 1px solid #55585a;
+  border-radius: var(--raio-pequeno);
+  background-color: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-mono);
+  font-size: 1rem;
+}
+
+.sim-formulario button {
+  font-family: inherit;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.sim-formulario .sim-exemplo {
+  background-color: transparent;
+  color: var(--texto);
+  font-family: var(--fonte-mono);
+  font-weight: 400;
+}
+
 /* ======== LISTA COMPACTA DE PROJETOS ======== */
 .projetos {
   list-style: none;
@@ -441,6 +595,25 @@ main {
   letter-spacing: -0.01em;
   padding-top: 32px;
   margin-bottom: 20px;
+}
+
+.contato-email {
+  margin-bottom: 20px;
+}
+
+.contato-email a {
+  font-size: clamp(1.05rem, 3vw, 1.9rem);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--linha);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+
+.contato-email a:hover {
+  color: var(--acento);
+  text-decoration-color: var(--acento);
 }
 
 .contato-lista {
@@ -674,6 +847,30 @@ main {
   .destaque-info {
     flex-direction: column;
     gap: 8px;
+  }
+
+  .simulador {
+    padding: 24px 14px;
+  }
+
+  /* O desenho encolhe no celular, então a letra cresce pra continuar legível */
+  .sim-desenho text {
+    font-size: 25px;
+  }
+
+  .sim-formulario {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sim-formulario label,
+  .sim-formulario input {
+    grid-column: 1 / 3;
+    width: 100%;
+  }
+
+  .sim-formulario .botao-principal {
+    grid-column: 1 / 3;
   }
 
   .destaque-pausa {
