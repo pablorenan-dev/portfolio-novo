@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<!-- Versão em inglês do ../index.html. Mudou algo lá? Muda aqui também -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pablo Renan Nichterwistz · Full Stack Developer</title>
+  <meta name="description" content="Portfolio of Pablo Renan Nichterwistz, a Computer Science student at UNISC, in Brazil, who builds web systems, apps and games.">
+  <meta name="theme-color" content="#0d0e0e">
+
+  <!-- O que aparece quando alguém manda o link no WhatsApp, LinkedIn etc. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:url" content="https://nichterwistz.com/en/">
+  <meta property="og:title" content="Pablo Renan Nichterwistz · Full Stack Developer">
+  <meta property="og:description" content="Computer Science student from Brazil. See my web systems, apps and games running.">
+  <meta property="og:image" content="https://nichterwistz.com/imagem-do-link-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Photo of Pablo Renan made of dots, next to the name">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- A mesma página nos dois idiomas -->
+  <link rel="alternate" hreflang="pt-BR" href="https://nichterwistz.com/">
+  <link rel="alternate" hreflang="en" href="https://nichterwistz.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://nichterwistz.com/">
+
+  <link rel="icon" href="../pablo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    // Avisa o CSS pra esconder a foto do topo até os pontos do pontos.js formarem ela.
+    // Fica aqui em cima pra foto não piscar antes. Quem pediu menos animação vê a foto direto
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches === false) {
+      document.documentElement.classList.add("monta-foto");
+    }
+  </script>
+</head>
+<body>
+
+  <!-- ======== PRIMEIRA TELA (igual ao rascunho: barra, foto + texto, faixa) ======== -->
+  <div class="moldura">
+
+    <!-- Fundo de pontos: uma camada apagada e outra acesa que só aparece perto do mouse -->
+    <div class="fundo-pontos" aria-hidden="true"></div>
+    <div class="fundo-luz" aria-hidden="true"></div>
+
+    <header class="topo">
+      <a class="topo-nome" href="#inicio">pablo nichterwistz</a>
+      <nav class="topo-links">
+        <a href="#projetos">Projects</a>
+        <a href="#sobre">About</a>
+        <a href="#contato">Contact</a>
+        <a href="../" lang="pt-BR" hreflang="pt-BR" aria-label="Versão em português">PT</a>
+      </nav>
+    </header>
+
+    <section class="hero" id="inicio">
+      <!-- O pontos.js desenha a foto com pontos no canvas e depois mostra a foto real -->
+      <div class="retrato">
+        <img class="hero-foto" src="../pablo.jpg" alt="Photo of Pablo Renan" width="800" height="800">
+        <canvas class="retrato-pontos" aria-hidden="true"></canvas>
+        <p class="retrato-nome" aria-hidden="true"></p>
+      </div>
+
+      <div class="hero-texto">
+        <p class="hero-local">Santa Cruz do Sul, Brazil</p>
+        <h1>Pablo Renan Nichterwistz</h1>
+        <p class="hero-resumo">
+          I study Computer Science at UNISC and build web systems, apps and games.
+          I like taking a real problem, like a college schedule or the inventory of a repair shop, and turning it into something people actually use.
+        </p>
+        <p class="hero-status">Open to full stack developer roles.</p>
+
+        <div class="hero-botoes">
+          <!-- Com o mouse aqui, a foto vira os projetos (pontos.js) -->
+          <a class="botao botao-principal botao-projetos" href="#projetos">See projects</a>
+          <a class="botao" href="https://github.com/pablorenan-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="botao" href="https://www.linkedin.com/in/pablo-renan-nichterwistz-b498ab2a2/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="faixa" aria-label="Technologies">
+      <div class="faixa-grupo">
+        <h2 class="faixa-titulo">What I use daily</h2>
+        <p class="faixa-lista">JavaScript · TypeScript · React · Node.js · Express · PostgreSQL · Supabase</p>
+      </div>
+      <div class="faixa-grupo">
+        <h2 class="faixa-titulo">Also worked with</h2>
+        <p class="faixa-lista">C# · Python · Java · C/C++ · PHP · MySQL</p>
+      </div>
+    </section>
+
+  </div>
+
+  <main>
+
+    <!-- ======== PROJETOS ======== -->
+    <section class="secao" id="projetos">
+      <h2 class="secao-titulo">Featured projects</h2>
+      <p class="projetos-intro">Here you can see my projects running. Each video was recorded in the project itself, and their interfaces are in Portuguese.</p>
+
+      <!-- Destaques: vídeo gravado do próprio projeto. O script.js toca quando aparece na tela -->
+      <div class="destaques">
+
+        <article class="destaque">
+          <div class="destaque-info">
+            <div class="destaque-texto">
+              <h3>UGD · Tasks with Chiquinho</h3>
+              <p class="destaque-oque">An organizer for college work</p>
+              <p>
+                It brings assignments, exams and readings together in a kanban board and a calendar.
+                It has a focus plan, a pomodoro timer, Telegram reminders and an MCP server, so AIs can look up tasks with permission.
+              </p>
+              <p class="projeto-stack">React · TypeScript · Vite · Supabase · Vitest</p>
+            </div>
+            <div class="projeto-links">
+              <a href="https://ugd.nichterwistz.com/" target="_blank" rel="noopener noreferrer">Open</a>
+              <a href="https://github.com/pablorenan-dev/unisc-gerenciador-demandas" target="_blank" rel="noopener noreferrer">Code</a>
+            </div>
+          </div>
+          <div class="destaque-midia">
+            <a href="https://ugd.nichterwistz.com/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <video class="destaque-video" poster="../projetos/ugd.jpg" width="1200" height="750" muted loop playsinline preload="none">
+                <source src="../projetos/ugd.mp4" type="video/mp4">
+                <source src="../projetos/ugd.webm" type="video/webm">
+              </video>
+            </a>
+            <button class="destaque-pausa" type="button" aria-label="Play or pause the UGD video">Play</button>
+          </div>
+        </article>
+
+        <article class="destaque">
+          <div class="destaque-info">
+            <div class="destaque-texto">
+              <h3>Hiss Havoc</h3>
+              <p class="destaque-oque">A 3D shooter that runs in the browser</p>
+              <p>
+                Wave survival against giant snakes, with bosses and a weapon shop.
+                You can play co-op with up to 4 people, connected directly from browser to browser.
+              </p>
+              <p class="projeto-stack">JavaScript · 3D in the browser · P2P multiplayer</p>
+            </div>
+            <div class="projeto-links">
+              <a href="https://pablorenan-dev.github.io/hiss-havoc/dist/" target="_blank" rel="noopener noreferrer">Play</a>
+              <a href="https://github.com/pablorenan-dev/hiss-havoc" target="_blank" rel="noopener noreferrer">Code</a>
+            </div>
+          </div>
+          <div class="destaque-midia">
+            <a href="https://pablorenan-dev.github.io/hiss-havoc/dist/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <video class="destaque-video" poster="../projetos/hiss-havoc.jpg" width="960" height="600" muted loop playsinline preload="none">
+                <source src="../projetos/hiss-havoc.mp4" type="video/mp4">
+                <source src="../projetos/hiss-havoc.webm" type="video/webm">
+              </video>
+            </a>
+            <!-- Cobra do jogo que espia por cima do vídeo (cobra.js) -->
+            <div class="cobra" aria-hidden="true"></div>
+            <button class="destaque-pausa" type="button" aria-label="Play or pause the Hiss Havoc video">Play</button>
+          </div>
+        </article>
+
+        <article class="destaque">
+          <div class="destaque-info">
+            <div class="destaque-texto">
+              <h3>3D Tree</h3>
+              <p class="destaque-oque">A family tree to explore in 3D</p>
+              <p>
+                You can spin the tree, click on ancestors and see the story, photos and sources for each one.
+                It also has a chart by generation, search and a GEDCOM importer. The family in the video is made up.
+              </p>
+              <p class="projeto-stack">JavaScript · Three.js · Cloudflare Workers</p>
+            </div>
+            <div class="projeto-links">
+              <a href="https://pablorenan-dev.github.io/arvore-3d/" target="_blank" rel="noopener noreferrer">Open</a>
+              <a href="https://github.com/pablorenan-dev/arvore-3d" target="_blank" rel="noopener noreferrer">Code</a>
+            </div>
+          </div>
+          <div class="destaque-midia">
+            <a href="https://pablorenan-dev.github.io/arvore-3d/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+              <video class="destaque-video" poster="../projetos/arvore-3d.jpg" width="1120" height="700" muted loop playsinline preload="none">
+                <source src="../projetos/arvore-3d.mp4" type="video/mp4">
+                <source src="../projetos/arvore-3d.webm" type="video/webm">
+              </video>
+            </a>
+            <button class="destaque-pausa" type="button" aria-label="Play or pause the 3D Tree video">Play</button>
+          </div>
+        </article>
+
+        <!-- Mini simulador: roda de verdade, o código está no simulador.js -->
+        <article class="destaque">
+          <div class="destaque-info">
+            <div class="destaque-texto">
+              <h3>NFA Simulator</h3>
+              <p class="destaque-oque">An automaton you can try right here</p>
+              <p>
+                The machine reads one letter at a time and only accepts strings that end in abb.
+                When there is more than one path, it follows all of them at once, which is why more than one state lights up.
+              </p>
+              <p>
+                This is a small version of a Computability assignment I built with two classmates at UNISC. In the full one you can create your own automaton and see the execution tree.
+              </p>
+              <p class="projeto-stack">JavaScript · Cytoscape.js</p>
+            </div>
+            <div class="projeto-links">
+              <a href="https://github.com/pablorenan-dev/simulador-afnd" target="_blank" rel="noopener noreferrer">Code</a>
+            </div>
+          </div>
+          <div class="simulador" id="simulador">
+            <svg class="sim-desenho" viewBox="0 0 640 170" role="img" aria-label="Automaton with four states, q0 to q3. q0 is the initial state and stays in itself when reading a or b. Reading a goes from q0 to q1, reading b goes from q1 to q2 and reading b goes from q2 to q3, the final state.">
+              <g class="sim-inicio">
+                <path d="M14 120 L46 120" />
+                <path d="M36 113 L46 120 L36 127" />
+              </g>
+              <g class="sim-seta" id="seta-q0-q0">
+                <path d="M69 87 C 48 34, 124 34, 103 87" />
+                <path d="M99 76 L 103 87 L 113 79" />
+                <text x="86" y="34">a, b</text>
+              </g>
+              <g class="sim-seta" id="seta-q0-q1">
+                <path d="M124 120 L216 120" />
+                <path d="M206 113 L216 120 L206 127" />
+                <text x="170" y="104">a</text>
+              </g>
+              <g class="sim-seta" id="seta-q1-q2">
+                <path d="M292 120 L384 120" />
+                <path d="M374 113 L384 120 L374 127" />
+                <text x="338" y="104">b</text>
+              </g>
+              <g class="sim-seta" id="seta-q2-q3">
+                <path d="M460 120 L552 120" />
+                <path d="M542 113 L552 120 L542 127" />
+                <text x="506" y="104">b</text>
+              </g>
+              <g class="sim-estado" data-estado="q0">
+                <circle cx="86" cy="120" r="34" />
+                <text x="86" y="127">q0</text>
+              </g>
+              <g class="sim-estado" data-estado="q1">
+                <circle cx="254" cy="120" r="34" />
+                <text x="254" y="127">q1</text>
+              </g>
+              <g class="sim-estado" data-estado="q2">
+                <circle cx="422" cy="120" r="34" />
+                <text x="422" y="127">q2</text>
+              </g>
+              <g class="sim-estado" data-estado="q3">
+                <circle cx="590" cy="120" r="34" />
+                <circle class="sim-final" cx="590" cy="120" r="27" />
+                <text x="590" y="127">q3</text>
+              </g>
+            </svg>
+
+            <div class="sim-leitura">
+              <p class="sim-fita" id="sim-fita" aria-hidden="true"></p>
+              <p class="sim-passo" id="sim-passo">Type a string using the letters a and b.</p>
+              <p class="sim-resultado" id="sim-resultado" role="status"></p>
+            </div>
+
+            <form class="sim-formulario" id="sim-formulario">
+              <label for="sim-sentenca">String</label>
+              <input id="sim-sentenca" type="text" value="babb" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false">
+              <button class="botao botao-principal" type="submit">Run</button>
+              <button class="botao sim-exemplo" type="button" data-sentenca="aabb">aabb</button>
+              <button class="botao sim-exemplo" type="button" data-sentenca="abba">abba</button>
+            </form>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Os outros projetos, em lista compacta -->
+      <h3 class="secao-titulo">Other projects</h3>
+      <ol class="projetos">
+
+        <li class="projeto">
+          <span class="projeto-ano">2026</span>
+          <h4>MotoGest</h4>
+          <div class="projeto-corpo">
+            <p>Management for motorcycle repair shops: inventory, services, sales and customer messages on WhatsApp. Made for the Entrepreneurship Lab at UNISC.</p>
+            <p class="projeto-stack">Node.js · Express · PostgreSQL · JWT · WhatsApp (Baileys)</p>
+          </div>
+          <div class="projeto-links">
+            <a href="https://pablorenan-dev.github.io/motogest/frontend-provisorio/login.html?demo=1" target="_blank" rel="noopener noreferrer">Try it</a>
+            <a href="https://github.com/pablorenan-dev/motogest" target="_blank" rel="noopener noreferrer">Code</a>
+          </div>
+        </li>
+
+        <li class="projeto">
+          <span class="projeto-ano">2026</span>
+          <h4>TeOrganiza</h4>
+          <div class="projeto-corpo">
+            <p>Desktop system to run a CTG, a gaucho culture club: members, monthly fees, event cash flow, inventory and the dance groups' schedule, with unit tests.</p>
+            <p class="projeto-stack">Java · Swing · Supabase · JUnit · Maven</p>
+          </div>
+          <div class="projeto-links">
+            <a href="https://github.com/pablorenan-dev/TeOrganiza" target="_blank" rel="noopener noreferrer">Code</a>
+          </div>
+        </li>
+
+        <li class="projeto">
+          <span class="projeto-ano">2026</span>
+          <h4>NLP ChatBot</h4>
+          <div class="projeto-corpo">
+            <p>A chatbot that understands what a sentence is asking for (check a balance, send a payment, say goodbye) using a classification model.</p>
+            <p class="projeto-stack">Python · scikit-learn</p>
+          </div>
+          <div class="projeto-links">
+            <a href="https://github.com/pablorenan-dev/Unisc.ChatBotNLP-Simples" target="_blank" rel="noopener noreferrer">Code</a>
+          </div>
+        </li>
+
+        <li class="projeto">
+          <span class="projeto-ano">2025</span>
+          <h4>Restaurant Orders</h4>
+          <div class="projeto-corpo">
+            <p>Tables and orders for the restaurant at Senac, my technical school, using an API I wrote in C#.</p>
+            <p class="projeto-stack">JavaScript · C# · ASP.NET</p>
+          </div>
+          <div class="projeto-links">
+            <a href="https://pablorenan-dev.github.io/SistemaDeComandas/" target="_blank" rel="noopener noreferrer">Open</a>
+            <a href="https://github.com/pablorenan-dev/SistemaDeComandas" target="_blank" rel="noopener noreferrer">Code</a>
+          </div>
+        </li>
+
+      </ol>
+    </section>
+
+    <!-- ======== SOBRE ======== -->
+    <section class="secao sobre" id="sobre">
+      <h2 class="secao-titulo">About</h2>
+
+      <div class="sobre-conteudo">
+        <div class="sobre-texto">
+          <p>
+            I started programming at Senac, a technical school, with JavaScript, PHP, C# and Windows Forms, and now I study Computer Science at UNISC.
+            Along the way I worked on front-end, APIs, databases and even games in Python and 3D in the browser.
+          </p>
+          <p>
+            What I like most is seeing a system work in the hands of the people who use it.
+            That is why most of my projects come from a real need: my college routine, a repair shop, a restaurant.
+          </p>
+        </div>
+
+        <figure class="gato">
+          <div class="gato-retrato">
+            <img src="../chiquinho.jpg" alt="Chiquinho, a tabby cat, sitting on a blanket" width="1201" height="1600" loading="lazy">
+            <canvas class="gato-pontos" aria-hidden="true"></canvas>
+          </div>
+          <figcaption>Chiquinho, my cat and the UGD mascot.</figcaption>
+          <button class="gato-botao" type="button" hidden>See the photo</button>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ======== CONTATO ======== -->
+    <section class="secao contato" id="contato">
+      <h2 class="secao-titulo">Contact</h2>
+      <p class="contato-texto">Want to talk about a job or a project? Send me an <span class="sem-quebra">email.</span></p>
+      <!-- Quando o mouse chega perto dos links, as setas se desenham e apontam pra eles -->
+      <ul class="contato-lista">
+        <li class="contato-item contato-email">
+          <a href="mailto:pablonichterwistz@outlook.com">pablonichterwistz@outlook.com</a>
+          <!-- No PC a seta vem do lado direito. No celular não cabe do lado, então ela vem de baixo -->
+          <svg class="contato-seta seta-do-lado" viewBox="0 0 220 64" aria-hidden="true">
+            <path d="M216 47 C 184 60, 146 58, 122 44 C 104 33, 108 15, 121 19 C 133 23, 124 43, 104 45 C 72 48, 36 44, 7 32" />
+            <path d="M21 26 L 5 31 L 15 44" />
+          </svg>
+          <svg class="contato-seta seta-de-baixo" viewBox="0 0 150 64" aria-hidden="true">
+            <path d="M146 50 C 112 60, 70 61, 46 50 C 28 41, 20 26, 18 7" />
+            <path d="M9 18 L 18 4 L 27 16" />
+          </svg>
+          <span class="contato-nota">the most direct way</span>
+        </li>
+        <li class="contato-item">
+          <span class="contato-nota">for jobs and a chat</span>
+          <svg class="contato-seta" viewBox="0 0 150 64" aria-hidden="true">
+            <path d="M146 52 C 118 61, 84 59, 60 50 C 44 43, 46 28, 57 31 C 67 34, 58 50, 42 46 C 26 42, 17 26, 16 7" />
+            <path d="M7 17 L 16 4 L 25 16" />
+          </svg>
+          <a href="https://www.linkedin.com/in/pablo-renan-nichterwistz-b498ab2a2/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </li>
+        <li class="contato-item">
+          <span class="contato-nota">all the code is here</span>
+          <svg class="contato-seta" viewBox="0 0 150 64" aria-hidden="true">
+            <path d="M146 50 C 112 60, 70 61, 46 50 C 28 41, 20 26, 18 7" />
+            <path d="M9 18 L 18 4 L 27 16" />
+          </svg>
+          <a href="https://github.com/pablorenan-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <p>Pablo Renan Nichterwistz · nichterwistz.com</p>
+  </footer>
+
+  <script src="../textos.js"></script>
+  <script src="../script.js"></script>
+  <script src="../simulador.js"></script>
+  <script src="../retratos.js"></script>
+  <script src="../pontos.js"></script>
+  <script src="../cobra.js"></script>
+
+</body>
+</html>

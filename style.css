@@ -195,6 +195,35 @@ img {
   opacity: 0;
 }
 
+/* Prévia dos projetos: a foto sai e os pontos aparecem de novo */
+.monta-foto .retrato.em-pontos .hero-foto {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.monta-foto .retrato.em-pontos .retrato-pontos {
+  opacity: 1;
+  transition: opacity 0.1s ease;
+}
+
+/* Nome do projeto que os pontos estão mostrando */
+.retrato-nome {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-family: var(--fonte-mono);
+  font-size: 0.85rem;
+  color: var(--acento);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.com-nome .retrato-nome {
+  opacity: 1;
+}
+
 @keyframes mostrar-foto {
   to {
     opacity: 1;
@@ -397,6 +426,40 @@ main {
 
 .destaque-pausa:hover {
   border-color: var(--acento);
+}
+
+/* Cobra que espia por baixo do vídeo do Hiss Havoc. O cobra.js troca o quadro da imagem */
+.cobra {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 25%;
+  aspect-ratio: 112 / 128;
+  background-image: url("./projetos/cobra.png");
+  background-size: 1100% 300%;
+  image-rendering: pixelated;
+  cursor: crosshair;
+  visibility: hidden;
+  transform: translate(-50%, 105%);
+  transition: transform 0.45s ease-in, visibility 0s 0.45s;
+}
+
+/* Sobe passando um pouquinho do ponto e volta. Sobra pescoço embaixo pra não aparecer o corte */
+.cobra.espiando {
+  visibility: visible;
+  transform: translate(-50%, 14%);
+  transition: transform 0.55s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+
+.cobra.atingida {
+  animation: cobra-atingida 0.12s linear 3;
+}
+
+@keyframes cobra-atingida {
+  50% {
+    margin-left: 8px;
+    filter: brightness(1.7);
+  }
 }
 
 .destaque h3 {
@@ -973,6 +1036,47 @@ main {
   }
 }
 
+/* ======== CONTATO SEM ESPAÇO DO LADO ======== */
+/* Daqui pra baixo os links e as setas não cabem na mesma linha */
+@media (max-width: 800px) {
+  .contato-lista {
+    flex-direction: column;
+    gap: 72px;
+  }
+
+  .contato-seta,
+  .contato-email .contato-seta {
+    width: 120px;
+    height: 52px;
+  }
+
+  /* No celular a seta do e-mail vem de baixo, igual às outras */
+  .contato-email {
+    display: block;
+  }
+
+  .contato-email .contato-seta,
+  .contato-email .contato-nota {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+  }
+
+  .contato-email .seta-do-lado {
+    display: none;
+  }
+
+  .contato-email .seta-de-baixo {
+    display: block;
+  }
+
+  .contato-nota {
+    left: 144px;
+    top: calc(100% + 38px);
+    font-size: 0.8rem;
+  }
+}
+
 /* ======== CELULAR ======== */
 @media (max-width: 600px) {
   body {
@@ -986,6 +1090,11 @@ main {
     /* No celular não tem mouse: a luz fica parada atrás da foto */
     --luz-x: 130px;
     --luz-y: 210px;
+  }
+
+  /* Quatro links e o nome precisam caber na mesma linha */
+  .topo-links {
+    gap: 14px;
   }
 
   .topo {
@@ -1065,43 +1174,6 @@ main {
     grid-row: auto;
   }
 
-  .contato-lista {
-    flex-direction: column;
-    gap: 72px;
-  }
-
-  .contato-seta,
-  .contato-email .contato-seta {
-    width: 120px;
-    height: 52px;
-  }
-
-  /* No celular a seta do e-mail vem de baixo, igual às outras */
-  .contato-email {
-    display: block;
-  }
-
-  .contato-email .contato-seta,
-  .contato-email .contato-nota {
-    position: absolute;
-    margin: 0;
-    padding: 0;
-  }
-
-  .contato-email .seta-do-lado {
-    display: none;
-  }
-
-  .contato-email .seta-de-baixo {
-    display: block;
-  }
-
-  .contato-nota {
-    left: 144px;
-    top: calc(100% + 38px);
-    font-size: 0.8rem;
-  }
-
   .projeto-links {
     flex-direction: row;
     align-items: flex-start;
@@ -1110,17 +1182,19 @@ main {
   }
 }
 
-@media (max-width: 400px) {
-  .topo-links a {
-    font-size: 0.8rem;
-  }
-}
-
-@media (max-width: 340px) {
+/* O nome já aparece grande logo abaixo, então o menu fica com a linha toda */
+@media (max-width: 430px) {
   .topo-nome {
     display: none;
   }
 
+  .topo-links {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 340px) {
   .contato-nota {
     font-size: 0.7rem;
   }

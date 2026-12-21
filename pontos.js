@@ -12,6 +12,11 @@ function telaPequena() {
   return window.matchMedia("(max-width: 860px)").matches;
 }
 
+// Diz se a pessoa usa mouse, e não só o dedo
+function temMouse() {
+  return window.matchMedia("(hover: hover)").matches;
+}
+
 // Deixa o canvas nítido e devolve o pincel e as medidas dele em pixels da tela
 function prepararCanvas(canvas) {
   const tamanho = canvas.getBoundingClientRect();
@@ -78,6 +83,19 @@ function adicionarPontoNoDesenho(pincel, x, y, raio) {
   pincel.arc(x, y, raio, 0, Math.PI * 2);
 }
 
+// Chama a função quando a largura da janela muda.
+// Só a largura: no celular a altura muda toda hora, com a barra do navegador
+function aoMudarLarguraDaJanela(funcao) {
+  let largura = window.innerWidth;
+
+  window.addEventListener("resize", function () {
+    if (window.innerWidth !== largura) {
+      largura = window.innerWidth;
+      funcao();
+    }
+  });
+}
+
 // Começa rápido e chega devagar. Recebe e devolve um número de 0 a 1
 function suavizar(parte) {
   const falta = 1 - parte;
@@ -86,66 +104,190 @@ function suavizar(parte) {
 
 // ======== FOTO DO TOPO ========
 
-const TEMPO_DO_VOO = 1300;
-const MAIOR_ESPERA = 600;
+const TEMPO_DE_CADA_PROJETO = 1900;
 
-// Espalha os pontos pelo canvas e sorteia quanto cada um espera antes de voar
-function espalharPontosDoTopo(pontos, medidas) {
-  pontos.forEach(function (ponto) {
-    ponto.inicioX = Math.random() * medidas.largura;
-    ponto.inicioY = Math.random() * medidas.altura;
-    ponto.espera = Math.random() * MAIOR_ESPERA;
-  });
+// Tudo que muda na foto do topo
+const topo = {
+  retrato: null,
+  medidas: null,
+  area: null,
+  pontos: [],
+  // Onde cada ponto fica em cada desenho
+  destinosDaFoto: [],
+  destinosDosProjetos: [],
+  // Dados do voo que está acontecendo
+  voando: false,
+  comecoDoVoo: null,
+  tempoDoVoo: 0,
+  maiorEspera: 0,
+  // Prévia dos projetos, que aparece com o mouse no botão
+  abertura: true,
+  querVerProjetos: false,
+  projetoDaVez: 0,
+  relogio: null
+};
+
+// Transforma um desenho numa lista de destinos, só com os pontos que aparecem
+function criarDestinos(retrato, colunas) {
+  return tirarPontosInvisiveis(criarPontos(retrato, colunas, topo.area));
 }
 
-// Desenha um quadro da animação do topo.
-// "tempo" é quantos milésimos de segundo passaram desde o começo
-function desenharTopo(pincel, medidas, pontos, tempo) {
-  pincel.clearRect(0, 0, medidas.largura, medidas.altura);
+// Manda todos os pontos voarem de onde estão até o desenho novo.
+// "tempo" é quanto dura o voo e "maiorEspera" é quanto o mais atrasado espera pra sair
+function voarPara(destinos, tempo, maiorEspera) {
+  topo.pontos.forEach(function (ponto, posicao) {
+    // Os desenhos têm quantidades diferentes de pontos.
+    // Quando sobra ponto, dois ou mais vão pro mesmo lugar
+    const destino = destinos[Math.floor((posicao / topo.pontos.length) * destinos.length)];
+
+    ponto.inicioX = ponto.x;
+    ponto.inicioY = ponto.y;
+    ponto.inicioRaio = ponto.raio;
+    ponto.casaX = destino.casaX;
+    ponto.casaY = destino.casaY;
+    ponto.casaRaio = destino.raio;
+    ponto.espera = Math.random() * maiorEspera;
+  });
+
+  topo.tempoDoVoo = tempo;
+  topo.maiorEspera = maiorEspera;
+  topo.comecoDoVoo = null;
+
+  if (topo.voando === false) {
+    topo.voando = true;
+    requestAnimationFrame(animarTopo);
+  }
+}
+
+// Desenha um quadro do voo.
+// "tempo" é quantos milésimos de segundo passaram desde o começo dele
+function desenharTopo(tempo) {
+  const pincel = topo.medidas.pincel;
+  pincel.clearRect(0, 0, topo.medidas.largura, topo.medidas.altura);
   pincel.fillStyle = COR_DO_PONTO;
+  pincel.globalAlpha = 1;
 
-  // Os pontos aparecem aos poucos no comecinho
-  pincel.globalAlpha = Math.min(tempo / 300, 1);
+  // Na abertura do site os pontos aparecem aos poucos
+  if (topo.abertura === true) {
+    pincel.globalAlpha = Math.min(tempo / 300, 1);
+  }
+
   pincel.beginPath();
-
-  pontos.forEach(function (ponto) {
-    let parte = (tempo - ponto.espera) / TEMPO_DO_VOO;
+  topo.pontos.forEach(function (ponto) {
+    let parte = (tempo - ponto.espera) / topo.tempoDoVoo;
     parte = Math.max(0, Math.min(parte, 1));
     const caminho = suavizar(parte);
 
     // Uma curvinha no meio do voo, pra não ir todo mundo em linha reta
     const curva = Math.sin(caminho * Math.PI) * 18;
-    const x = ponto.inicioX + (ponto.casaX - ponto.inicioX) * caminho + curva;
-    const y = ponto.inicioY + (ponto.casaY - ponto.inicioY) * caminho - curva;
-
-    // Sai do tamanho dos pontinhos do fundo e chega no tamanho certo
-    const raio = 0.6 + (ponto.raio - 0.6) * caminho;
-    adicionarPontoNoDesenho(pincel, x, y, raio);
+    ponto.x = ponto.inicioX + (ponto.casaX - ponto.inicioX) * caminho + curva;
+    ponto.y = ponto.inicioY + (ponto.casaY - ponto.inicioY) * caminho - curva;
+    ponto.raio = ponto.inicioRaio + (ponto.casaRaio - ponto.inicioRaio) * caminho;
+    adicionarPontoNoDesenho(pincel, ponto.x, ponto.y, ponto.raio);
   });
-
   pincel.fill();
 }
 
-// Monta a foto do topo com pontos e depois troca pela foto real
-function montarFotoDoTopo() {
-  const retrato = document.querySelector(".retrato");
+// Um quadro da animação do topo. Ela para sozinha quando todos os pontos chegam
+function animarTopo(agora) {
+  if (topo.comecoDoVoo === null) {
+    topo.comecoDoVoo = agora;
+  }
+  const tempo = agora - topo.comecoDoVoo;
+  desenharTopo(tempo);
+
+  if (tempo > topo.tempoDoVoo + topo.maiorEspera) {
+    topo.voando = false;
+    terminarVoo();
+    return;
+  }
+  requestAnimationFrame(animarTopo);
+}
+
+// Depois de cada voo: ou passa pro próximo projeto, ou mostra a foto real
+function terminarVoo() {
+  // O mouse já estava no botão quando a abertura terminou: começa a prévia agora
+  if (topo.abertura === true) {
+    topo.abertura = false;
+    if (document.querySelector(".botao-projetos:hover") !== null && temMouse() === true) {
+      comecarPreviaDosProjetos();
+      return;
+    }
+  }
+
+  if (topo.querVerProjetos === true) {
+    topo.relogio = setTimeout(mostrarProximoProjeto, TEMPO_DE_CADA_PROJETO);
+    return;
+  }
+
+  // Um respiro pra dar tempo de ver a foto em pontos antes de virar foto
+  topo.relogio = setTimeout(function () {
+    topo.retrato.classList.remove("em-pontos");
+    topo.retrato.classList.add("pronto");
+  }, 250);
+}
+
+// Faz os pontos virarem o projeto da vez e escreve o nome dele embaixo
+function mostrarProximoProjeto() {
+  const projeto = topo.destinosDosProjetos[topo.projetoDaVez];
+  const nome = document.querySelector(".retrato-nome");
+
+  nome.textContent = projeto.nome;
+  topo.retrato.classList.add("em-pontos", "com-nome");
+  voarPara(projeto.destinos, 650, 200);
+  topo.projetoDaVez = (topo.projetoDaVez + 1) % topo.destinosDosProjetos.length;
+}
+
+// Mouse no botão: começa a mostrar os projetos
+function comecarPreviaDosProjetos() {
+  // Espera a abertura do site terminar
+  if (topo.abertura === true || topo.querVerProjetos === true) {
+    return;
+  }
+  topo.querVerProjetos = true;
+  clearTimeout(topo.relogio);
+  mostrarProximoProjeto();
+}
+
+// Mouse saiu do botão: os pontos voltam a ser a foto
+function terminarPreviaDosProjetos() {
+  if (topo.querVerProjetos === false) {
+    return;
+  }
+  topo.querVerProjetos = false;
+  clearTimeout(topo.relogio);
+  topo.retrato.classList.remove("com-nome");
+  voarPara(topo.destinosDaFoto, 650, 200);
+}
+
+// Liga a prévia no botão "Ver projetos", com o mouse ou com a tecla Tab
+function adicionarEventosDoBotaoDosProjetos() {
+  const botao = document.querySelector(".botao-projetos");
+
+  botao.addEventListener("pointerenter", function (evento) {
+    // No celular o toque já leva direto pros projetos
+    if (evento.pointerType === "mouse") {
+      comecarPreviaDosProjetos();
+    }
+  });
+  botao.addEventListener("focus", function () {
+    if (botao.matches(":focus-visible") === true) {
+      comecarPreviaDosProjetos();
+    }
+  });
+  botao.addEventListener("pointerleave", terminarPreviaDosProjetos);
+  botao.addEventListener("blur", terminarPreviaDosProjetos);
+  botao.addEventListener("click", terminarPreviaDosProjetos);
+}
+
+// Descobre onde a foto está dentro do canvas e calcula os destinos de cada desenho
+function prepararTopo() {
   const canvas = document.querySelector(".retrato-pontos");
-
-  // A classe é colocada no começo do index.html, só pra quem aceita animação
-  if (document.documentElement.classList.contains("monta-foto") === false) {
-    return;
-  }
-
-  // Se a página já abriu mais embaixo, ninguém veria a animação: mostra a foto direto
-  if (window.scrollY > 200) {
-    retrato.classList.add("pronto");
-    return;
-  }
-
-  const medidas = prepararCanvas(canvas);
-  const lugarDaFoto = retrato.getBoundingClientRect();
+  const lugarDaFoto = topo.retrato.getBoundingClientRect();
   const lugarDoCanvas = canvas.getBoundingClientRect();
-  const area = {
+
+  topo.medidas = prepararCanvas(canvas);
+  topo.area = {
     x: lugarDaFoto.left - lugarDoCanvas.left,
     y: lugarDaFoto.top - lugarDoCanvas.top,
     largura: lugarDaFoto.width,
@@ -153,31 +295,59 @@ function montarFotoDoTopo() {
   };
 
   let colunas = 64;
+  let colunasDoProjeto = 52;
   if (telaPequena() === true) {
     colunas = 46;
+    colunasDoProjeto = 36;
   }
 
-  const pontos = tirarPontosInvisiveis(criarPontos(RETRATO_PABLO, colunas, area));
-  espalharPontosDoTopo(pontos, medidas);
+  topo.destinosDaFoto = criarDestinos(RETRATO_PABLO, colunas);
+  topo.destinosDosProjetos = [
+    { nome: "UGD", destinos: criarDestinos(DESENHO_UGD, colunasDoProjeto) },
+    { nome: "Hiss Havoc", destinos: criarDestinos(DESENHO_HISS_HAVOC, colunasDoProjeto) },
+    { nome: pegarTexto("arvore"), destinos: criarDestinos(DESENHO_ARVORE, colunasDoProjeto) }
+  ];
 
-  let comeco = null;
+  // Um ponto pra cada ponto da foto, começando já no lugar certo
+  topo.pontos = [];
+  topo.destinosDaFoto.forEach(function (destino) {
+    topo.pontos.push({ x: destino.casaX, y: destino.casaY, raio: destino.raio });
+  });
+}
 
-  function proximoQuadro(agora) {
-    if (comeco === null) {
-      comeco = agora;
-    }
-    const tempo = agora - comeco;
-    desenharTopo(medidas.pincel, medidas, pontos, tempo);
+// Monta a foto do topo com pontos quando o site abre e liga a prévia no botão
+function montarFotoDoTopo() {
+  topo.retrato = document.querySelector(".retrato");
 
-    // Todo mundo chegou: o CSS troca os pontos pela foto
-    if (tempo > TEMPO_DO_VOO + MAIOR_ESPERA + 300) {
-      retrato.classList.add("pronto");
-      return;
-    }
-    requestAnimationFrame(proximoQuadro);
+  // A classe é colocada no começo do index.html, só pra quem aceita animação
+  if (document.documentElement.classList.contains("monta-foto") === false) {
+    return;
   }
 
-  requestAnimationFrame(proximoQuadro);
+  prepararTopo();
+  adicionarEventosDoBotaoDosProjetos();
+  aoMudarLarguraDaJanela(function () {
+    // No meio de uma animação os pontos são refeitos no tamanho novo e a foto volta
+    topo.querVerProjetos = false;
+    topo.retrato.classList.remove("com-nome");
+    prepararTopo();
+    voarPara(topo.destinosDaFoto, 1, 0);
+  });
+
+  // Se a página já abriu mais embaixo, ninguém veria a animação: mostra a foto direto
+  if (window.scrollY > 200) {
+    topo.abertura = false;
+    topo.retrato.classList.add("pronto");
+    return;
+  }
+
+  // Espalha os pontos, do tamanho dos pontinhos do fundo, e manda montar a foto
+  topo.pontos.forEach(function (ponto) {
+    ponto.x = Math.random() * topo.medidas.largura;
+    ponto.y = Math.random() * topo.medidas.altura;
+    ponto.raio = 0.6;
+  });
+  voarPara(topo.destinosDaFoto, 1300, 600);
 }
 
 // ======== CHIQUINHO ========
@@ -484,13 +654,13 @@ function adicionarEventoDoBotaoDaFoto(gato) {
     if (chiquinho.mostrandoFoto === true) {
       chiquinho.mostrandoFoto = false;
       gato.classList.add("em-pontos");
-      botao.textContent = "Ver a foto";
+      botao.textContent = pegarTexto("verFoto");
       espalharChiquinho();
       ligarChiquinho();
     } else {
       chiquinho.mostrandoFoto = true;
       gato.classList.remove("em-pontos");
-      botao.textContent = "Ver em pontos";
+      botao.textContent = pegarTexto("verPontos");
     }
   });
 }
@@ -536,14 +706,7 @@ function montarChiquinho() {
   adicionarEventoDoBotaoDaFoto(gato);
   observarChiquinho(retrato);
 
-  // Se a largura da janela mudar, refaz os pontos no tamanho novo
-  let larguraDaJanela = window.innerWidth;
-  window.addEventListener("resize", function () {
-    if (window.innerWidth !== larguraDaJanela) {
-      larguraDaJanela = window.innerWidth;
-      prepararChiquinho();
-    }
-  });
+  aoMudarLarguraDaJanela(prepararChiquinho);
 }
 
 document.addEventListener("DOMContentLoaded", function () {

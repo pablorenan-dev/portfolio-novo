@@ -83,11 +83,11 @@ async function tocarVideo(video) {
 // Deixa o texto do botão igual ao estado do vídeo
 function adicionarEventosDoBotaoDoVideo(video, botao) {
   video.addEventListener("play", function () {
-    botao.textContent = "Pausar";
+    botao.textContent = pegarTexto("pausar");
   });
 
   video.addEventListener("pause", function () {
-    botao.textContent = "Tocar";
+    botao.textContent = pegarTexto("tocar");
   });
 
   botao.addEventListener("click", function () {
