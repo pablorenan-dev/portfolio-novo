@@ -146,14 +146,59 @@ img {
   padding: 64px 48px;
 }
 
-.hero-foto {
+.retrato {
+  position: relative;
   width: 280px;
   height: 280px;
+}
+
+.hero-foto {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
   object-position: center 30%;
   filter: grayscale(0.35) contrast(1.05);
   border: 1px solid var(--linha);
+}
+
+/* Onde os pontos voam: em volta da foto, sem chegar no menu nem no texto */
+.retrato-pontos {
+  position: absolute;
+  top: -120px;
+  left: -64px;
+  width: calc(100% + 120px);
+  height: calc(100% + 240px);
+  pointer-events: none;
+  display: none;
+}
+
+/* Enquanto os pontos montam a foto, ela fica escondida.
+   Se o pontos.js não carregar, a foto aparece sozinha depois de 4 segundos */
+.monta-foto .hero-foto {
+  opacity: 0;
+  animation: mostrar-foto 0.6s ease 4s forwards;
+}
+
+.monta-foto .retrato-pontos {
+  display: block;
+  transition: opacity 0.7s ease 0.1s;
+}
+
+.monta-foto .retrato.pronto .hero-foto {
+  opacity: 1;
+  animation: none;
+  transition: opacity 0.7s ease;
+}
+
+.monta-foto .retrato.pronto .retrato-pontos {
+  opacity: 0;
+}
+
+@keyframes mostrar-foto {
+  to {
+    opacity: 1;
+  }
 }
 
 /* Uma "mancha" da cor do fundo atrás do texto, que esconde os pontinhos
@@ -616,7 +661,33 @@ main {
   align-self: start;
 }
 
+.gato-retrato {
+  position: relative;
+}
+
+/* O canvas passa um pouco da foto, pros pontos terem pra onde fugir do mouse */
+.gato-pontos {
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 40px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.em-pontos .gato-pontos {
+  opacity: 1;
+}
+
+.em-pontos .gato-retrato img {
+  opacity: 0;
+}
+
 .gato img {
+  display: block;
+  transition: opacity 0.4s ease;
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 5;
@@ -629,6 +700,23 @@ main {
   font-size: 0.8rem;
   color: var(--texto-suave);
   margin-top: 10px;
+}
+
+.gato-botao {
+  margin-top: 12px;
+  padding: 8px 14px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-pequeno);
+  background-color: transparent;
+  color: var(--texto);
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.gato-botao:hover {
+  border-color: var(--acento);
 }
 
 /* ======== CONTATO ======== */
@@ -813,9 +901,16 @@ main {
     padding: 48px 16px;
   }
 
-  .hero-foto {
+  .retrato {
     width: 180px;
     height: 180px;
+  }
+
+  .retrato-pontos {
+    top: -44px;
+    left: -26px;
+    width: calc(100% + 160px);
+    height: calc(100% + 68px);
   }
 
   .sobre-conteudo {
@@ -825,6 +920,12 @@ main {
 
   .gato {
     max-width: 300px;
+  }
+
+  /* No celular quase não sobra lado: o canvas passa só até a margem da página */
+  .gato-pontos {
+    left: -16px;
+    width: calc(100% + 32px);
   }
 
   .contato-lista {

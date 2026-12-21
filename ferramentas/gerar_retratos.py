@@ -1,0 +1,99 @@
+# Transforma as fotos em desenhos de pontos e salva no retratos.js.
+# Só precisa rodar de novo se trocar a foto (pablo.jpg ou chiquinho.jpg):
+#   pip install pillow
+#   python ferramentas/gerar_retratos.py
+#
+# Cada foto vira uma grade. Cada casa da grade guarda um número de 0 a 9:
+# 0 é escuro (sem ponto) e 9 é bem claro (ponto grande).
+
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
+
+PASTA = Path(__file__).resolve().parent.parent
+
+
+def abrir_em_cinza(nome):
+    imagem = ImageOps.exif_transpose(Image.open(PASTA / nome))
+    return ImageOps.grayscale(imagem)
+
+
+# Reduz a imagem pra colunas x linhas e troca o brilho de cada casa por um número de 0 a 9
+def virar_numeros(cinza, mascara, colunas, linhas, gama):
+    # Aumenta o contraste olhando só pra parte que aparece no desenho
+    cinza = ImageOps.autocontrast(cinza, cutoff=1, mask=mascara)
+    cinza = cinza.resize((colunas, linhas), Image.LANCZOS)
+    cinza = cinza.filter(ImageFilter.UnsharpMask(radius=1.2, percent=110, threshold=0))
+    mascara = mascara.resize((colunas, linhas), Image.LANCZOS)
+
+    numeros = ""
+    for y in range(linhas):
+        for x in range(colunas):
+            brilho = cinza.getpixel((x, y)) / 255
+            parte_visivel = mascara.getpixel((x, y)) / 255
+            numeros += str(round(brilho**gama * parte_visivel * 9))
+    return numeros
+
+
+def gerar_pablo():
+    colunas = linhas = 64
+    cinza = abrir_em_cinza("pablo.jpg")
+    mascara = Image.new("L", cinza.size, 0)
+    ImageDraw.Draw(mascara).ellipse((0, 0, cinza.width - 1, cinza.height - 1), fill=255)
+    return colunas, linhas, virar_numeros(cinza, mascara, colunas, linhas, 1.15)
+
+
+def gerar_chiquinho():
+    colunas, linhas = 72, 90
+    # Pedaço da foto com a cabeça e o peito dele
+    esquerda, topo, largura, altura = 296, 16, 544, 680
+    cinza = abrir_em_cinza("chiquinho.jpg")
+
+    # Contorno do gato, pra porta e o sofá não aparecerem
+    contorno = [
+        (470, 38), (500, 66), (530, 120), (572, 190), (630, 204), (682, 212), (705, 180), (750, 146),
+        (796, 136), (796, 190), (772, 250), (752, 292), (752, 350), (738, 405), (716, 455), (694, 492),
+        (664, 530), (650, 580), (622, 630), (570, 672), (490, 696), (400, 690), (330, 660), (300, 606), (318, 555),
+        (330, 500), (362, 446), (408, 400), (424, 330), (430, 250), (430, 140), (438, 66),
+    ]
+    mascara = Image.new("L", cinza.size, 0)
+    ImageDraw.Draw(mascara).polygon(contorno, fill=255)
+    mascara = mascara.filter(ImageFilter.GaussianBlur(3))
+
+    # O desenho vai sumindo embaixo, em vez de terminar num corte reto
+    for y in range(topo + altura - 190, topo + altura):
+        quanto_sobra = ((topo + altura - y) / 190) ** 1.3
+        faixa = mascara.crop((0, y, cinza.width, y + 1)).point(lambda valor: int(valor * quanto_sobra))
+        mascara.paste(faixa, (0, y))
+
+    recorte = (esquerda, topo, esquerda + largura, topo + altura)
+    numeros = virar_numeros(cinza.crop(recorte), mascara.crop(recorte), colunas, linhas, 1.0)
+
+    # Centro e tamanho de cada olho na foto: (x, y, raio na largura, raio na altura)
+    olhos = []
+    for x, y, raio_x, raio_y in [(571, 314, 33, 34), (712, 346, 26, 31)]:
+        olhos.append(
+            f"    {{ x: {(x - esquerda) / largura:.4f}, y: {(y - topo) / altura:.4f}, "
+            f"raioX: {raio_x / largura:.4f}, raioY: {raio_y / altura:.4f} }}"
+        )
+    return colunas, linhas, numeros, olhos
+
+
+def escrever(nome, colunas, linhas, numeros, olhos=()):
+    texto = f"const {nome} = {{\n  colunas: {colunas},\n  linhas: {linhas},\n"
+    # A posição dos olhos vai de 0 a 1: 0.5 é o meio do desenho
+    if olhos:
+        texto += "  olhos: [\n" + ",\n".join(olhos) + "\n  ],\n"
+    texto += "  numeros:\n"
+    fileiras = []
+    for y in range(linhas):
+        fileiras.append('    "' + numeros[y * colunas : (y + 1) * colunas] + '"')
+    return texto + " +\n".join(fileiras) + "\n};\n"
+
+
+conteudo = "// Arquivo gerado por ferramentas/gerar_retratos.py. Não precisa editar na mão.\n"
+conteudo += "// Cada número é o brilho de um ponto: 0 não aparece e 9 é o maior.\n\n"
+conteudo += escrever("RETRATO_PABLO", *gerar_pablo()) + "\n"
+conteudo += escrever("RETRATO_CHIQUINHO", *gerar_chiquinho())
+(PASTA / "retratos.js").write_text(conteudo, encoding="utf-8")
+print("retratos.js gerado")

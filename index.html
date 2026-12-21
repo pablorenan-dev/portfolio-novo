@@ -11,6 +11,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Avisa o CSS pra esconder a foto do topo até os pontos do pontos.js formarem ela.
+    // Fica aqui em cima pra foto não piscar antes. Quem pediu menos animação vê a foto direto
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches === false) {
+      document.documentElement.classList.add("monta-foto");
+    }
+  </script>
 </head>
 <body>
 
@@ -31,7 +38,11 @@
     </header>
 
     <section class="hero" id="inicio">
-      <img class="hero-foto" src="./pablo.jpg" alt="Foto de Pablo Renan" width="800" height="800">
+      <!-- O pontos.js desenha a foto com pontos no canvas e depois mostra a foto real -->
+      <div class="retrato">
+        <img class="hero-foto" src="./pablo.jpg" alt="Foto de Pablo Renan" width="800" height="800">
+        <canvas class="retrato-pontos" aria-hidden="true"></canvas>
+      </div>
 
       <div class="hero-texto">
         <p class="hero-local">Santa Cruz do Sul, RS</p>
@@ -309,8 +320,12 @@
         </div>
 
         <figure class="gato">
-          <img src="./chiquinho.jpg" alt="Chiquinho, gato rajado, sentado numa manta" width="1201" height="1600" loading="lazy">
+          <div class="gato-retrato">
+            <img src="./chiquinho.jpg" alt="Chiquinho, gato rajado, sentado numa manta" width="1201" height="1600" loading="lazy">
+            <canvas class="gato-pontos" aria-hidden="true"></canvas>
+          </div>
           <figcaption>Chiquinho, meu gato e mascote do UGD.</figcaption>
+          <button class="gato-botao" type="button" hidden>Ver a foto</button>
         </figure>
       </div>
     </section>
@@ -361,6 +376,8 @@
 
   <script src="script.js"></script>
   <script src="simulador.js"></script>
+  <script src="retratos.js"></script>
+  <script src="pontos.js"></script>
 
 </body>
 </html>
