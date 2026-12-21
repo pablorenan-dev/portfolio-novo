@@ -366,7 +366,7 @@ main {
   flex-wrap: wrap;
   gap: 48px 112px;
   padding-top: 4px;
-  padding-bottom: 76px;
+  padding-bottom: 44px;
 }
 
 /* Cada link tem embaixo uma notinha e uma seta subindo até ele */
@@ -392,8 +392,8 @@ main {
 
 .contato-nota {
   position: absolute;
-  left: 4px;
-  top: calc(100% + 50px);
+  left: 44px;
+  top: calc(100% + 40px);
   font-family: var(--fonte-mono);
   font-style: italic;
   font-size: 0.85rem;
@@ -409,7 +409,7 @@ main {
   left: 10px;
   top: calc(100% + 2px);
   width: 64px;
-  height: 48px;
+  height: 40px;
   overflow: visible;
 }
 
@@ -483,7 +483,7 @@ main {
 /* ======== RODAPÉ ======== */
 .rodape {
   max-width: var(--largura-maxima);
-  margin: 112px auto 0;
+  margin: 64px auto 0;
   padding: 24px 16px 8px;
   border-top: 1px solid var(--linha);
   font-family: var(--fonte-mono);
@@ -569,7 +569,7 @@ main {
 
   .contato-lista {
     flex-direction: column;
-    gap: 96px;
+    gap: 72px;
   }
 
   .contato-nota {
