@@ -69,7 +69,7 @@ function adicionarEventoDasSetasNoCelular() {
   observador.observe(listaDeContatos);
 }
 
-// ======== VÍDEOS DOS PROJETOS ========
+// ======== PROJETOS EM DESTAQUE ========
 
 // Toca o vídeo. Se o navegador não deixar (ex.: modo economia de bateria), fica a imagem parada
 async function tocarVideo(video) {
@@ -102,17 +102,23 @@ function adicionarEventosDoBotaoDoVideo(video, botao) {
   });
 }
 
-// Cada vídeo só toca enquanto está aparecendo na tela, e só é baixado nessa hora
-function adicionarEventosDosVideos() {
-  const videos = document.querySelectorAll(".destaque-video");
+// Liga os botões e escolhe qual projeto está em foco.
+// Só o projeto que está no meio da tela fica colorido e com o vídeo tocando, os outros ficam apagados
+function adicionarEventosDosDestaques() {
+  const listaDeDestaques = document.querySelector(".destaques");
+  const destaques = document.querySelectorAll(".destaque");
   const querMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  videos.forEach(function (video) {
-    const botao = video.closest(".destaque-midia").querySelector(".destaque-pausa");
-    adicionarEventosDoBotaoDoVideo(video, botao);
+  destaques.forEach(function (destaque) {
+    const video = destaque.querySelector(".destaque-video");
+
+    // O simulador é um destaque sem vídeo
+    if (video !== null) {
+      adicionarEventosDoBotaoDoVideo(video, destaque.querySelector(".destaque-pausa"));
+    }
   });
 
-  // Quem pediu menos animação vê a imagem parada e só toca se clicar no botão
+  // Quem pediu menos animação vê tudo parado e colorido, e o vídeo só toca se clicar no botão
   if (querMenosAnimacao === true) {
     return;
   }
@@ -120,10 +126,18 @@ function adicionarEventosDosVideos() {
     return;
   }
 
+  listaDeDestaques.classList.add("com-foco");
+
   const observador = new IntersectionObserver(function (entradas) {
     entradas.forEach(function (entrada) {
-      const video = entrada.target;
+      const destaque = entrada.target;
+      const video = destaque.querySelector(".destaque-video");
 
+      destaque.classList.toggle("em-foco", entrada.isIntersecting);
+
+      if (video === null) {
+        return;
+      }
       if (entrada.isIntersecting === false) {
         video.pause();
         return;
@@ -133,15 +147,17 @@ function adicionarEventosDosVideos() {
       }
       tocarVideo(video);
     });
-  }, { threshold: 0.4 });
+    // As margens negativas deixam só uma linha no meio da tela contando,
+    // assim nunca tem dois projetos em foco ao mesmo tempo
+  }, { rootMargin: "-50% 0px -50% 0px" });
 
-  videos.forEach(function (video) {
-    observador.observe(video);
+  destaques.forEach(function (destaque) {
+    observador.observe(destaque);
   });
 }
 
 document.addEventListener("DOMContentLoaded", function () {
   adicionarEventoDaLuz();
   adicionarEventoDasSetasNoCelular();
-  adicionarEventosDosVideos();
+  adicionarEventosDosDestaques();
 });

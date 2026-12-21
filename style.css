@@ -275,12 +275,47 @@ main {
 }
 
 /* ======== PROJETOS GRANDES, COM VÍDEO ======== */
-.destaques {
+.projetos-intro {
+  max-width: 24em;
   padding-top: 32px;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
 }
 
+/* Um projeto por vez: o texto explica à esquerda e a tela aparece à direita */
 .destaque {
-  margin-bottom: 72px;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  align-items: center;
+  gap: 56px;
+  padding: 112px 0;
+}
+
+.destaque + .destaque {
+  border-top: 1px solid var(--linha);
+}
+
+/* Quando o projeto não é o do meio da tela, a imagem dele fica apagada.
+   O script.js coloca "com-foco" na lista e "em-foco" no projeto da vez */
+.destaque-midia,
+.simulador {
+  transition: opacity 0.6s ease, filter 0.6s ease;
+}
+
+.com-foco .destaque:not(.em-foco) .destaque-midia,
+.com-foco .destaque:not(.em-foco) .simulador {
+  opacity: 0.3;
+  filter: grayscale(0.9);
+}
+
+.com-foco .destaque .destaque-midia:hover,
+.com-foco .destaque .destaque-midia:focus-within,
+.com-foco .destaque .simulador:hover,
+.com-foco .destaque .simulador:focus-within {
+  opacity: 1;
+  filter: none;
 }
 
 .destaque-midia {
@@ -319,19 +354,28 @@ main {
   border-color: var(--acento);
 }
 
-.destaque-info {
-  display: flex;
-  justify-content: space-between;
-  gap: 32px;
-  padding-top: 24px;
-}
-
 .destaque h3 {
-  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  font-size: clamp(1.6rem, 3vw, 2rem);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.015em;
   margin-bottom: 10px;
+}
+
+/* Diz em uma frase o que é o projeto */
+.destaque-texto .destaque-oque {
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--texto);
+}
+
+/* Nos destaques os links ficam embaixo do texto, lado a lado */
+.destaque .projeto-links {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 20px;
+  padding-top: 20px;
 }
 
 .destaque-texto p {
@@ -348,7 +392,7 @@ main {
   border: 1px solid var(--linha);
   border-radius: var(--raio-grande);
   background-color: var(--superficie);
-  padding: 40px 48px;
+  padding: 36px 32px;
 }
 
 .sim-desenho {
@@ -496,7 +540,6 @@ main {
 /* ======== LISTA COMPACTA DE PROJETOS ======== */
 .projetos {
   list-style: none;
-  border-top: 1px solid var(--linha);
 }
 
 .projeto {
@@ -514,7 +557,7 @@ main {
   padding-top: 3px;
 }
 
-.projeto h3 {
+.projeto h4 {
   font-size: 1.05rem;
   font-weight: 600;
   line-height: 1.4;
@@ -597,30 +640,16 @@ main {
   margin-bottom: 20px;
 }
 
-.contato-email {
-  margin-bottom: 20px;
-}
-
-.contato-email a {
-  font-size: clamp(1.05rem, 3vw, 1.9rem);
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: var(--linha);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
-  transition: text-decoration-color 0.15s ease, color 0.15s ease;
-}
-
-.contato-email a:hover {
-  color: var(--acento);
-  text-decoration-color: var(--acento);
+/* Não deixa "e-mail" quebrar no hífen */
+.sem-quebra {
+  white-space: nowrap;
 }
 
 .contato-lista {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 48px 300px;
+  gap: 28px 300px;
   padding-top: 4px;
   padding-bottom: 52px;
 }
@@ -644,6 +673,17 @@ main {
 .contato-item a:hover {
   color: var(--acento);
   text-decoration-color: var(--acento);
+}
+
+/* O e-mail ocupa a linha inteira, e a seta e a nota ficam do lado dele */
+.contato-email {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+}
+
+.contato-email a {
+  font-size: clamp(1.05rem, 3vw, 1.9rem);
 }
 
 .contato-nota {
@@ -680,21 +720,38 @@ main {
   transition: stroke-dashoffset 0.7s ease;
 }
 
+/* Seta do e-mail: vem da direita, na mesma linha */
+.contato-email .contato-seta {
+  position: static;
+  flex: none;
+  width: 220px;
+  margin: 0 10px 0 16px;
+}
+
+.contato-email .contato-nota {
+  position: static;
+  padding-top: 28px;
+}
+
+.contato-email .seta-de-baixo {
+  display: none;
+}
+
 /* A ponta da seta só é desenhada depois da linha */
 .contato-seta path + path {
   transition-delay: 0.55s;
 }
 
-/* O segundo link desenha um pouquinho depois do primeiro */
-.contato-item + .contato-item .contato-seta path {
+/* LinkedIn e GitHub desenham um pouquinho depois do e-mail */
+.contato-email ~ .contato-item .contato-seta path {
   transition-delay: 0.15s;
 }
 
-.contato-item + .contato-item .contato-seta path + path {
+.contato-email ~ .contato-item .contato-seta path + path {
   transition-delay: 0.7s;
 }
 
-.contato-item + .contato-item .contato-nota {
+.contato-email ~ .contato-item .contato-nota {
   transition-delay: 0.6s;
 }
 
@@ -770,6 +827,21 @@ main {
     max-width: 300px;
   }
 
+  .contato-lista {
+    column-gap: 280px;
+  }
+
+  .contato-email .contato-seta {
+    width: 150px;
+  }
+
+  /* Sem espaço lado a lado: primeiro o texto, depois a tela */
+  .destaque {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 88px 0;
+  }
+
   /* Sem espaço pra quatro colunas: o texto desce pra baixo do nome */
   .projeto {
     grid-template-columns: 56px 1fr auto;
@@ -841,12 +913,8 @@ main {
   }
 
   .destaque {
-    margin-bottom: 56px;
-  }
-
-  .destaque-info {
-    flex-direction: column;
-    gap: 8px;
+    gap: 24px;
+    padding: 72px 0;
   }
 
   .simulador {
@@ -901,9 +969,30 @@ main {
     gap: 72px;
   }
 
-  .contato-seta {
+  .contato-seta,
+  .contato-email .contato-seta {
     width: 120px;
     height: 52px;
+  }
+
+  /* No celular a seta do e-mail vem de baixo, igual às outras */
+  .contato-email {
+    display: block;
+  }
+
+  .contato-email .contato-seta,
+  .contato-email .contato-nota {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+  }
+
+  .contato-email .seta-do-lado {
+    display: none;
+  }
+
+  .contato-email .seta-de-baixo {
+    display: block;
   }
 
   .contato-nota {
@@ -929,6 +1018,10 @@ main {
 @media (max-width: 340px) {
   .topo-nome {
     display: none;
+  }
+
+  .contato-nota {
+    font-size: 0.7rem;
   }
 }
 
