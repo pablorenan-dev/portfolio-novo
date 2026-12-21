@@ -1,183 +1,632 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+/* ======== CORES E MEDIDAS ======== */
+/* O acento verde-amarelado vem dos olhos do Chiquinho */
+:root {
+  --fundo: #0d0e0e;
+  --superficie: #141516;
+  --linha: #26282a;
+  --texto: #ecebe6;
+  --texto-suave: #a09f99;
+  --acento: #d4d88a;
 
-*{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+  --fonte-texto: "IBM Plex Sans", system-ui, sans-serif;
+  --fonte-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --raio-grande: 20px;
+  --raio-pequeno: 8px;
+  --largura-maxima: 1080px;
 }
 
-main{
-    min-height: 100vh;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 20px;
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-section{
-    width: 100%;
-    max-width: 900px;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    flex-direction: column;
-    font-family: Roboto, Verdana, Geneva, Tahoma, sans-serif;
-    text-align: center;
+html {
+  scroll-behavior: smooth;
 }
 
-h1{
-    font-size: clamp(1.75rem, 6vw, 3rem);
+body {
+  background-color: var(--fundo);
+  color: var(--texto);
+  font-family: var(--fonte-texto);
+  font-size: 1rem;
+  line-height: 1.6;
+  padding: 24px;
 }
 
-p{
-    font-size: clamp(1rem, 3vw, 1.125rem);
+a {
+  color: inherit;
 }
 
-.ul-links{
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 25px 25px;
-    row-gap: 45px;
-    margin-top: 25px;
-    width: 100%;
+img {
+  display: block;
+  max-width: 100%;
 }
 
-.li-links{
-    height: 280.95px;
-    width: 250px;
-    max-width: 100%;
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 3px;
 }
 
-.linkedin-card{
-    background-color: #24292f;
-    border-radius: 12px;
-    overflow: hidden;
-    transition: transform 0.2s ease;
+/* ======== MOLDURA DA PRIMEIRA TELA ======== */
+.moldura {
+  max-width: var(--largura-maxima);
+  min-height: calc(100vh - 48px);
+  margin: 0 auto;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+
+  /* Posição da luz. O script.js troca esses valores quando o mouse mexe */
+  --luz-x: 30%;
+  --luz-y: 45%;
 }
 
-.linkedin-card-link{
-    height: 100%;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    color: #fff;
-    padding: 20px;
-    text-align: center;
+/* Tudo que tem dentro da moldura fica por cima do fundo */
+.moldura > * {
+  position: relative;
+  z-index: 1;
 }
 
-.linkedin-avatar{
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #fff;
-    margin-bottom: 12px;
+/* ======== FUNDO COM PONTOS E LUZ ======== */
+.moldura > .fundo-pontos,
+.moldura > .fundo-luz {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
-.linkedin-name{
-    font-size: 1.1rem;
-    margin-bottom: 8px;
+/* Grade de pontos bem apagada que cobre a primeira tela toda */
+.fundo-pontos {
+  background-image: radial-gradient(circle, rgba(236, 235, 230, 0.09) 1px, transparent 1.5px);
+  background-size: 22px 22px;
 }
 
-.linkedin-role{
-    font-size: 0.85rem;
-    color: #d6e8fa;
-    margin-bottom: 8px;
+/* Mesma grade, mas com pontos na cor de acento e um brilho suave.
+   A máscara deixa ela visível só num círculo em volta da luz */
+.fundo-luz {
+  background-image:
+    radial-gradient(circle, rgba(212, 216, 138, 0.75) 1px, transparent 1.5px),
+    radial-gradient(420px circle at var(--luz-x) var(--luz-y), rgba(212, 216, 138, 0.07), transparent 70%);
+  background-size: 22px 22px, 100% 100%;
+  -webkit-mask-image: radial-gradient(260px circle at var(--luz-x) var(--luz-y), #000 0%, transparent 100%);
+  mask-image: radial-gradient(260px circle at var(--luz-x) var(--luz-y), #000 0%, transparent 100%);
+  transition: opacity 0.4s ease;
 }
 
-.linkedin-university{
+/* ======== BARRA DO TOPO ======== */
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background-color: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  padding: 14px 20px;
+}
+
+.topo-nome {
+  font-family: var(--fonte-mono);
+  white-space: nowrap;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.topo-links {
+  display: flex;
+  gap: 24px;
+}
+
+.topo-links a {
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.topo-links a:hover {
+  color: var(--texto);
+}
+
+/* ======== HERO: FOTO + TEXTO ======== */
+.hero {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  align-items: center;
+  gap: 64px;
+  padding: 64px 48px;
+}
+
+.hero-foto {
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 30%;
+  filter: grayscale(0.35) contrast(1.05);
+  border: 1px solid var(--linha);
+}
+
+/* Uma "mancha" da cor do fundo atrás do texto, que esconde os pontinhos
+   só ali e vai sumindo nas bordas, pra leitura ficar limpa */
+.hero-texto {
+  position: relative;
+}
+
+.hero-texto::before {
+  content: "";
+  position: absolute;
+  inset: -56px -64px;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--fundo) 72%, transparent 100%);
+  pointer-events: none;
+}
+
+.hero-local {
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  margin-bottom: 12px;
+}
+
+.hero h1 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 20px;
+}
+
+.hero-resumo {
+  max-width: 56ch;
+  font-size: 1.1rem;
+  color: var(--texto-suave);
+  margin-bottom: 16px;
+}
+
+.hero-status {
+  font-size: 0.95rem;
+  color: var(--acento);
+  margin-bottom: 28px;
+}
+
+.hero-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.botao {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-pequeno);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.botao:hover {
+  border-color: var(--texto-suave);
+}
+
+.botao-principal {
+  background-color: var(--texto);
+  border-color: var(--texto);
+  color: var(--fundo);
+}
+
+.botao-principal:hover {
+  background-color: var(--acento);
+  border-color: var(--acento);
+}
+
+/* ======== FAIXA DE TECNOLOGIAS ======== */
+.faixa {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  background-color: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  padding: 22px 28px;
+}
+
+.faixa-titulo {
+  font-family: var(--fonte-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+  margin-bottom: 6px;
+}
+
+.faixa-lista {
+  font-size: 0.95rem;
+}
+
+/* ======== SEÇÕES ======== */
+main {
+  max-width: var(--largura-maxima);
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+.secao {
+  padding-top: 112px;
+}
+
+.secao-titulo {
+  font-family: var(--fonte-mono);
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--linha);
+}
+
+/* ======== LISTA DE PROJETOS ======== */
+.projetos {
+  list-style: none;
+}
+
+.projeto {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 32px;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.projeto-ano {
+  font-family: var(--fonte-mono);
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+  padding-top: 4px;
+}
+
+.projeto h3 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+}
+
+.projeto-corpo p {
+  max-width: 62ch;
+  color: var(--texto-suave);
+}
+
+.projeto-corpo .projeto-stack {
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  color: var(--texto);
+  margin-top: 12px;
+}
+
+.projeto-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.projeto-links a {
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-decoration-color: var(--linha);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.projeto-links a:hover {
+  text-decoration-color: var(--acento);
+}
+
+/* ======== SOBRE ======== */
+.sobre-conteudo {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 64px;
+  padding-top: 32px;
+}
+
+.sobre-texto p {
+  max-width: 60ch;
+  font-size: 1.1rem;
+  color: var(--texto-suave);
+  margin-bottom: 20px;
+}
+
+.gato {
+  align-self: start;
+}
+
+.gato img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--raio-grande);
+}
+
+.gato figcaption {
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  margin-top: 10px;
+}
+
+/* ======== CONTATO ======== */
+.contato-texto {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding-top: 32px;
+  margin-bottom: 20px;
+}
+
+.contato-lista {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px 300px;
+  padding-top: 4px;
+  padding-bottom: 52px;
+}
+
+/* Cada link tem embaixo uma notinha e uma seta subindo até ele */
+.contato-item {
+  position: relative;
+  width: fit-content;
+}
+
+.contato-item a {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--linha);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+
+.contato-item a:hover {
+  color: var(--acento);
+  text-decoration-color: var(--acento);
+}
+
+.contato-nota {
+  position: absolute;
+  left: 178px;
+  top: calc(100% + 46px);
+  font-family: var(--fonte-mono);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--acento);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease 0.45s, transform 0.3s ease 0.45s;
+}
+
+.contato-seta {
+  position: absolute;
+  left: 22px;
+  top: calc(100% + 2px);
+  width: 150px;
+  height: 64px;
+  overflow: visible;
+}
+
+.contato-seta path {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 300;
+  stroke-dashoffset: 300;
+  transition: stroke-dashoffset 0.7s ease;
+}
+
+/* A ponta da seta só é desenhada depois da linha */
+.contato-seta path + path {
+  transition-delay: 0.55s;
+}
+
+/* O segundo link desenha um pouquinho depois do primeiro */
+.contato-item + .contato-item .contato-seta path {
+  transition-delay: 0.15s;
+}
+
+.contato-item + .contato-item .contato-seta path + path {
+  transition-delay: 0.7s;
+}
+
+.contato-item + .contato-item .contato-nota {
+  transition-delay: 0.6s;
+}
+
+/* Mouse na frase ou nos links: desenha as setas e mostra as notas */
+.contato-texto:hover ~ .contato-lista .contato-seta path,
+.contato-lista:hover .contato-seta path,
+.contato-lista:focus-within .contato-seta path {
+  stroke-dashoffset: 0;
+}
+
+.contato-texto:hover ~ .contato-lista .contato-nota,
+.contato-lista:hover .contato-nota,
+.contato-lista:focus-within .contato-nota {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Celular não tem mouse: as setas já aparecem desenhadas */
+@media (hover: none) {
+  .contato-seta path {
+    stroke-dashoffset: 0;
+  }
+
+  .contato-nota {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Quem pediu menos animação vê tudo pronto, sem o desenho */
+@media (prefers-reduced-motion: reduce) {
+  .contato-seta path {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  .contato-nota {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ======== RODAPÉ ======== */
+.rodape {
+  max-width: var(--largura-maxima);
+  margin: 64px auto 0;
+  padding: 24px 16px 8px;
+  border-top: 1px solid var(--linha);
+  font-family: var(--fonte-mono);
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+/* ======== TABLET ======== */
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 48px 16px;
+  }
+
+  .hero-foto {
+    width: 180px;
+    height: 180px;
+  }
+
+  .sobre-conteudo {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .gato {
+    max-width: 300px;
+  }
+
+  /* Com a foto em cima do texto, os pontos ficam só em volta da foto
+     e somem antes de chegar no texto, pra não atrapalhar a leitura */
+  .fundo-pontos {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 190px, transparent 310px);
+    mask-image: linear-gradient(to bottom, #000 0, #000 190px, transparent 310px);
+  }
+
+  .fundo-luz {
+    -webkit-mask-image: radial-gradient(150px circle at var(--luz-x) var(--luz-y), #000 0%, transparent 100%);
+    mask-image: radial-gradient(150px circle at var(--luz-x) var(--luz-y), #000 0%, transparent 100%);
+  }
+}
+
+/* ======== CELULAR ======== */
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .moldura {
+    min-height: auto;
+    padding: 10px;
+
+    /* No celular não tem mouse: a luz fica parada atrás da foto */
+    --luz-x: 130px;
+    --luz-y: 210px;
+  }
+
+  .topo {
+    padding: 12px 14px;
+  }
+
+  .topo-nome {
     font-size: 0.8rem;
-    color: #a9cdf0;
-}
+  }
 
-.github-card{
-    background-color: #24292f;
-    border-radius: 12px;
-    overflow: hidden;
-    transition: transform 0.2s ease;
-}
+  .topo-links {
+    gap: 12px;
+  }
 
-.github-card-link{
-    height: 100%;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-    color: #fff;
-    padding: 20px;
-}
-
-.github-avatar{
-    width: 90px;
-    height: 90px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #fff;
-    margin-bottom: 12px;
-}
-
-.github-name{
-    font-size: 1.25rem;
-    margin-bottom: 4px;
-}
-
-.github-role{
-    font-size: 0.9rem;
-    color: #c9d1d9;
-    margin-bottom: 8px;
-}
-
-.github-username{
+  .topo-links a {
     font-size: 0.85rem;
-    color: #58a6ff;
+  }
+
+  .faixa {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
+  .secao {
+    padding-top: 80px;
+  }
+
+  .projeto {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .contato-lista {
+    flex-direction: column;
+    gap: 72px;
+  }
+
+  .contato-seta {
+    width: 120px;
+    height: 52px;
+  }
+
+  .contato-nota {
+    left: 144px;
+    top: calc(100% + 38px);
+    font-size: 0.8rem;
+  }
+
+  .projeto-links {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 20px;
+    padding-top: 8px;
+  }
 }
 
-#chiquinho{
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-    display: block;
-    border-radius: 12px;
+@media (max-width: 400px) {
+  .topo-links a {
+    font-size: 0.8rem;
+  }
 }
 
-.cat-card{
-    position: relative;
+@media (max-width: 340px) {
+  .topo-nome {
+    display: none;
+  }
 }
 
-.cat-caption{
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    margin-top: 8px;
-    white-space: nowrap;
-    font-size: 0.9rem;
-    font-weight: bold;
-    color: #000;
-}
-
-@media (max-width: 600px){
-    main{
-        padding: 24px 16px;
-    }
-
-    .li-links{
-        width: 100%;
-        max-width: 280px;
-    }
-}
-
-@media (max-width: 360px){
-    .cat-caption{
-        white-space: normal;
-        width: 90%;
-    }
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

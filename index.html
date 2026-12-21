@@ -1,40 +1,210 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
-    
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pablo Renan Nichterwistz · Desenvolvedor Full Stack</title>
+  <meta name="description" content="Portfólio de Pablo Renan Nichterwistz, estudante de Ciência da Computação na UNISC que cria sistemas web, apps e jogos.">
+  <meta name="theme-color" content="#0d0e0e">
+  <link rel="icon" href="./pablo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main>
-        <section>
-            <h1>Site em construção...</h1>
-            <p>Enquanto isso, aqui há algumas informações sobre mim...</p>
-            <ul class="ul-links">
-                <li class="li-links linkedin-card">
-                    <a class="linkedin-card-link" href="https://www.linkedin.com/in/pablo-renan-nichterwistz-b498ab2a2/" target="_blank" rel="noopener noreferrer">
-                        <img class="linkedin-avatar" src="./pablo.jpg" alt="Foto de perfil de Pablo Renan">
-                        <h2 class="linkedin-name">Pablo Renan Nichterwistz</h2>
-                        <p class="linkedin-role">Estudante de Ciência da Computação | Programador Full Stack</p>
-                        <span class="linkedin-university">Universidade de Santa Cruz do Sul</span>
-                    </a>
-                </li>
-                <li class="li-links github-card">
-                    <a class="github-card-link" href="https://github.com/pablorenan-dev" target="_blank" rel="noopener noreferrer">
-                        <img class="github-avatar" src="https://github.com/pablorenan-dev.png" alt="Foto de perfil de Pablo Renan">
-                        <h2 class="github-name">Pablo Renan</h2>
-                        <p class="github-role">Full Stack Dev</p>
-                        <span class="github-username">@pablorenan-dev</span>
-                    </a>
-                </li>
-                <li class="li-links cat-card">
-                    <img id="chiquinho" src="./chiquinho.jpg">
-                    <span class="cat-caption">↑ Esse é o meu gato</span>
-                </li>
-            </ul>
-        </section>
-    </main>
+
+  <!-- ======== PRIMEIRA TELA (igual ao rascunho: barra, foto + texto, faixa) ======== -->
+  <div class="moldura">
+
+    <!-- Fundo de pontos: uma camada apagada e outra acesa que só aparece perto do mouse -->
+    <div class="fundo-pontos" aria-hidden="true"></div>
+    <div class="fundo-luz" aria-hidden="true"></div>
+
+    <header class="topo">
+      <a class="topo-nome" href="#inicio">pablo nichterwistz</a>
+      <nav class="topo-links">
+        <a href="#projetos">Projetos</a>
+        <a href="#sobre">Sobre</a>
+        <a href="#contato">Contato</a>
+      </nav>
+    </header>
+
+    <section class="hero" id="inicio">
+      <img class="hero-foto" src="./pablo.jpg" alt="Foto de Pablo Renan" width="800" height="800">
+
+      <div class="hero-texto">
+        <p class="hero-local">Santa Cruz do Sul, RS</p>
+        <h1>Pablo Renan Nichterwistz</h1>
+        <p class="hero-resumo">
+          Estudo Ciência da Computação na UNISC e crio sistemas web, apps e jogos.
+          Gosto de pegar um problema real, como a agenda da faculdade ou o estoque de uma oficina, e transformar num sistema que alguém usa de verdade.
+        </p>
+        <p class="hero-status">Aberto a oportunidades como desenvolvedor full stack.</p>
+
+        <div class="hero-botoes">
+          <a class="botao botao-principal" href="https://github.com/pablorenan-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="botao" href="https://www.linkedin.com/in/pablo-renan-nichterwistz-b498ab2a2/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="faixa" aria-label="Tecnologias">
+      <div class="faixa-grupo">
+        <h2 class="faixa-titulo">Uso no dia a dia</h2>
+        <p class="faixa-lista">JavaScript · TypeScript · React · Node.js · Express · PostgreSQL · Supabase</p>
+      </div>
+      <div class="faixa-grupo">
+        <h2 class="faixa-titulo">Também já usei</h2>
+        <p class="faixa-lista">C# · Python · Java · C/C++ · PHP · MySQL</p>
+      </div>
+    </section>
+
+  </div>
+
+  <main>
+
+    <!-- ======== PROJETOS ======== -->
+    <section class="secao" id="projetos">
+      <h2 class="secao-titulo">Projetos em destaque</h2>
+
+      <ol class="projetos">
+
+        <li class="projeto">
+          <span class="projeto-ano">2026</span>
+          <div class="projeto-corpo">
+            <h3>UGD · Demandas com o Chiquinho</h3>
+            <p>
+              Kanban e calendário pra organizar trabalhos, provas e leituras da faculdade.
+              Tem plano de foco, pomodoro, lembretes pelo Telegram e um servidor MCP pra IAs consultarem as demandas com permissão.
+            </p>
+            <p class="projeto-stack">React · TypeScript · Vite · Supabase · Vitest</p>
+          </div>
+          <div class="projeto-links">
+            <a href="https://ugd.nichterwistz.com/" target="_blank" rel="noopener noreferrer">Acessar</a>
+            <a href="https://github.com/pablorenan-dev/unisc-gerenciador-demandas" target="_blank" rel="noopener noreferrer">Código</a>
+          </div>
+        </li>
+
+        <li class="projeto">
+          <span class="projeto-ano">2026</span>
+          <div class="projeto-corpo">
+            <h3>MotoGest</h3>
+            <p>
+              Sistema de gestão pra oficinas de motos: estoque, serviços, vendas, relatórios e atendimento pelo WhatsApp.
+              Projeto do Laboratório de Empreendedorismo e Práticas Comunitárias da UNISC.
+            </p>
+            <p class="projeto-stack">Node.js · Express · PostgreSQL · JWT · WhatsApp (Baileys)</p>
+          </div>
+          <div class="projeto-links">
+            <a href="https://pablorenan-dev.github.io/motogest/frontend-provisorio/login.html" target="_blank" rel="noopener noreferrer">Acessar</a>
+            <a href="https://github.com/pablorenan-dev/motogest" target="_blank" rel="noopener noreferrer">Código</a>
+          </div>
+        </li>
+
+        <li class="projeto">
+          <span class="projeto-ano">2026</span>
+          <div class="projeto-corpo">
+            <h3>Hiss Havoc</h3>
+            <p>
+              FPS 3D de sobrevivência por ondas que roda direto no navegador.
+              Cobras gigantes, chefes, loja de armas e co-op pra até 4 jogadores com conexão direta entre navegadores.
+            </p>
+            <p class="projeto-stack">JavaScript · 3D no navegador · Multiplayer P2P</p>
+          </div>
+          <div class="projeto-links">
+            <a href="https://pablorenan-dev.github.io/hiss-havoc/dist/" target="_blank" rel="noopener noreferrer">Jogar</a>
+            <a href="https://github.com/pablorenan-dev/hiss-havoc" target="_blank" rel="noopener noreferrer">Código</a>
+          </div>
+        </li>
+
+        <li class="projeto">
+          <span class="projeto-ano">2026</span>
+          <div class="projeto-corpo">
+            <h3>Simulador de AFND</h3>
+            <p>
+              Trabalho de Computabilidade: monta um autômato finito não determinístico (com ou sem ε) e executa uma sentença passo a passo, mostrando a árvore de execução.
+            </p>
+            <p class="projeto-stack">JavaScript · Cytoscape.js</p>
+          </div>
+          <div class="projeto-links">
+            <a href="https://github.com/pablorenan-dev/simulador-afnd" target="_blank" rel="noopener noreferrer">Código</a>
+          </div>
+        </li>
+
+        <li class="projeto">
+          <span class="projeto-ano">2025</span>
+          <div class="projeto-corpo">
+            <h3>Sistema de Comandas</h3>
+            <p>
+              Sistema web de mesas e comandas pro restaurante do Senac, consumindo uma API própria feita em C#.
+            </p>
+            <p class="projeto-stack">JavaScript · C# · ASP.NET</p>
+          </div>
+          <div class="projeto-links">
+            <a href="https://pablorenan-dev.github.io/SistemaDeComandas/" target="_blank" rel="noopener noreferrer">Acessar</a>
+            <a href="https://github.com/pablorenan-dev/SistemaDeComandas" target="_blank" rel="noopener noreferrer">Código</a>
+          </div>
+        </li>
+
+      </ol>
+    </section>
+
+    <!-- ======== SOBRE ======== -->
+    <section class="secao sobre" id="sobre">
+      <h2 class="secao-titulo">Sobre</h2>
+
+      <div class="sobre-conteudo">
+        <div class="sobre-texto">
+          <p>
+            Comecei a programar no Senac, com JavaScript, PHP, C# e Windows Forms, e hoje curso Ciência da Computação na UNISC.
+            No meio do caminho passei por front-end, APIs, banco de dados e até jogos em Python e 3D no navegador.
+          </p>
+          <p>
+            O que eu mais gosto é ver o sistema funcionando na mão de quem usa.
+            Por isso a maioria dos meus projetos nasce de uma necessidade real: minha rotina na faculdade, uma oficina, um restaurante.
+          </p>
+        </div>
+
+        <figure class="gato">
+          <img src="./chiquinho.jpg" alt="Chiquinho, gato rajado, sentado numa manta" width="1201" height="1600" loading="lazy">
+          <figcaption>Chiquinho, meu gato e mascote do UGD.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ======== CONTATO ======== -->
+    <section class="secao contato" id="contato">
+      <h2 class="secao-titulo">Contato</h2>
+      <p class="contato-texto">Quer conversar sobre uma vaga ou um projeto? Me chama no LinkedIn.</p>
+      <!-- Quando o mouse chega perto dos links, as setas se desenham e apontam pra eles -->
+      <ul class="contato-lista">
+        <li class="contato-item">
+          <span class="contato-nota">pra vagas e conversas</span>
+          <svg class="contato-seta" viewBox="0 0 150 64" aria-hidden="true">
+            <path d="M146 52 C 118 61, 84 59, 60 50 C 44 43, 46 28, 57 31 C 67 34, 58 50, 42 46 C 26 42, 17 26, 16 7" />
+            <path d="M7 17 L 16 4 L 25 16" />
+          </svg>
+          <a href="https://www.linkedin.com/in/pablo-renan-nichterwistz-b498ab2a2/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        </li>
+        <li class="contato-item">
+          <span class="contato-nota">o código tá todo aqui</span>
+          <svg class="contato-seta" viewBox="0 0 150 64" aria-hidden="true">
+            <path d="M146 50 C 112 60, 70 61, 46 50 C 28 41, 20 26, 18 7" />
+            <path d="M9 18 L 18 4 L 27 16" />
+          </svg>
+          <a href="https://github.com/pablorenan-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <p>Pablo Renan Nichterwistz · nichterwistz.com</p>
+  </footer>
+
+  <script src="script.js"></script>
+
 </body>
 </html>
