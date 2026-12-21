@@ -19,6 +19,11 @@
   <meta property="og:image:alt" content="Foto de Pablo Renan feita de pontos, ao lado do nome dele">
   <meta name="twitter:card" content="summary_large_image">
 
+  <!-- A mesma página nos dois idiomas -->
+  <link rel="alternate" hreflang="pt-BR" href="https://nichterwistz.com/">
+  <link rel="alternate" hreflang="en" href="https://nichterwistz.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://nichterwistz.com/">
+
   <link rel="icon" href="./pablo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,6 +52,7 @@
         <a href="#projetos">Projetos</a>
         <a href="#sobre">Sobre</a>
         <a href="#contato">Contato</a>
+        <a href="./en/" lang="en" hreflang="en" aria-label="English version">EN</a>
       </nav>
     </header>
 
@@ -55,6 +61,7 @@
       <div class="retrato">
         <img class="hero-foto" src="./pablo.jpg" alt="Foto de Pablo Renan" width="800" height="800">
         <canvas class="retrato-pontos" aria-hidden="true"></canvas>
+        <p class="retrato-nome" aria-hidden="true"></p>
       </div>
 
       <div class="hero-texto">
@@ -67,7 +74,9 @@
         <p class="hero-status">Aberto a oportunidades como desenvolvedor full stack.</p>
 
         <div class="hero-botoes">
-          <a class="botao botao-principal" href="https://github.com/pablorenan-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <!-- Com o mouse aqui, a foto vira os projetos (pontos.js) -->
+          <a class="botao botao-principal botao-projetos" href="#projetos">Ver projetos</a>
+          <a class="botao" href="https://github.com/pablorenan-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a class="botao" href="https://www.linkedin.com/in/pablo-renan-nichterwistz-b498ab2a2/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
       </div>
@@ -146,6 +155,8 @@
                 <source src="./projetos/hiss-havoc.webm" type="video/webm">
               </video>
             </a>
+            <!-- Cobra do jogo que espia por cima do vídeo (cobra.js) -->
+            <div class="cobra" aria-hidden="true"></div>
             <button class="destaque-pausa" type="button" aria-label="Tocar ou pausar o vídeo do Hiss Havoc">Tocar</button>
           </div>
         </article>
@@ -271,7 +282,7 @@
             <p class="projeto-stack">Node.js · Express · PostgreSQL · JWT · WhatsApp (Baileys)</p>
           </div>
           <div class="projeto-links">
-            <a href="https://pablorenan-dev.github.io/motogest/frontend-provisorio/login.html" target="_blank" rel="noopener noreferrer">Acessar</a>
+            <a href="https://pablorenan-dev.github.io/motogest/frontend-provisorio/login.html?demo=1" target="_blank" rel="noopener noreferrer">Testar</a>
             <a href="https://github.com/pablorenan-dev/motogest" target="_blank" rel="noopener noreferrer">Código</a>
           </div>
         </li>
@@ -387,10 +398,12 @@
     <p>Pablo Renan Nichterwistz · nichterwistz.com</p>
   </footer>
 
+  <script src="textos.js"></script>
   <script src="script.js"></script>
   <script src="simulador.js"></script>
   <script src="retratos.js"></script>
   <script src="pontos.js"></script>
+  <script src="cobra.js"></script>
 
 </body>
 </html>

@@ -79,6 +79,58 @@ def gerar_chiquinho():
     return colunas, linhas, numeros, olhos
 
 
+# Prévia dos projetos: o botão "Ver projetos" faz a foto do topo virar estes desenhos
+LADO_DO_PROJETO = 52
+
+
+# Quadro do UGD: três colunas com cartões
+def desenhar_ugd():
+    imagem = Image.new("L", (520, 520), 0)
+    lapis = ImageDraw.Draw(imagem)
+    lapis.rounded_rectangle((20, 70, 500, 450), 24, fill=60)
+    alturas = [[80, 110, 60], [110, 70], [60]]
+    for coluna, cartoes in enumerate(alturas):
+        x = 45 + coluna * 150
+        lapis.rounded_rectangle((x, 92, x + 70, 110), 6, fill=170)
+        y = 130
+        for altura in cartoes:
+            lapis.rounded_rectangle((x, y, x + 130, y + altura), 10, fill=255)
+            lapis.rectangle((x + 20, y + 20, x + 90, y + 29), fill=70)
+            y += altura + 20
+    return imagem
+
+
+# Cobra do Hiss Havoc: o quadro de frente da imagem que o cobra.js usa
+def desenhar_hiss_havoc():
+    cobras = Image.open(PASTA / "projetos" / "cobra.png").convert("RGBA")
+    cobra = cobras.crop((4 * 112, 0, 5 * 112, 122)).resize((478, 520), Image.LANCZOS)
+    imagem = Image.new("L", (520, 520), 0)
+    imagem.paste(ImageOps.grayscale(cobra), (21, 0), cobra.getchannel("A"))
+    return imagem
+
+
+# Árvore 3D: tronco, galhos e copas, com uma pessoa em cada copa
+def desenhar_arvore():
+    imagem = Image.new("L", (520, 520), 0)
+    lapis = ImageDraw.Draw(imagem)
+    copas = [(260, 95, 78), (140, 165, 72), (380, 165, 72), (85, 275, 60), (435, 275, 60), (260, 235, 80)]
+    lapis.polygon([(238, 500), (282, 500), (272, 300), (248, 300)], fill=150)
+    for x, y, raio in copas:
+        lapis.line((260, 390, x, y), fill=130, width=16)
+    for x, y, raio in copas:
+        lapis.ellipse((x - raio, y - raio, x + raio, y + raio), fill=95)
+        lapis.ellipse((x - raio + 12, y - raio + 4, x + raio - 16, y + raio - 24), fill=135)
+    for x, y, raio in copas:
+        lapis.ellipse((x - 30, y - 30, x + 30, y + 30), fill=20)
+        lapis.ellipse((x - 21, y - 21, x + 21, y + 21), fill=255)
+    return imagem
+
+
+def gerar_projeto(imagem):
+    tudo = Image.new("L", imagem.size, 255)
+    return LADO_DO_PROJETO, LADO_DO_PROJETO, virar_numeros(imagem, tudo, LADO_DO_PROJETO, LADO_DO_PROJETO, 1.0)
+
+
 def escrever(nome, colunas, linhas, numeros, olhos=()):
     texto = f"const {nome} = {{\n  colunas: {colunas},\n  linhas: {linhas},\n"
     # A posição dos olhos vai de 0 a 1: 0.5 é o meio do desenho
@@ -94,6 +146,9 @@ def escrever(nome, colunas, linhas, numeros, olhos=()):
 conteudo = "// Arquivo gerado por ferramentas/gerar_retratos.py. Não precisa editar na mão.\n"
 conteudo += "// Cada número é o brilho de um ponto: 0 não aparece e 9 é o maior.\n\n"
 conteudo += escrever("RETRATO_PABLO", *gerar_pablo()) + "\n"
-conteudo += escrever("RETRATO_CHIQUINHO", *gerar_chiquinho())
+conteudo += escrever("RETRATO_CHIQUINHO", *gerar_chiquinho()) + "\n"
+conteudo += escrever("DESENHO_UGD", *gerar_projeto(desenhar_ugd())) + "\n"
+conteudo += escrever("DESENHO_HISS_HAVOC", *gerar_projeto(desenhar_hiss_havoc())) + "\n"
+conteudo += escrever("DESENHO_ARVORE", *gerar_projeto(desenhar_arvore()))
 (PASTA / "retratos.js").write_text(conteudo, encoding="utf-8")
 print("retratos.js gerado")

@@ -101,9 +101,9 @@ function destacarLetra(posicao) {
   });
 }
 
-// Ex.: ["q0", "q1"] -> "q0 ou q1"
+// Ex.: ["q0", "q1"] -> "q0 ou q1" (em inglês, "q0 or q1")
 function juntarEstados(estados) {
-  return estados.join(" ou ");
+  return estados.join(pegarTexto("simOu"));
 }
 
 function mostrarResultado(texto, foiAceita) {
@@ -132,7 +132,7 @@ async function executarSentenca(sentenca) {
   montarFita(sentenca);
   acenderDesenho(estados, []);
   mostrarResultado("", false);
-  passo.textContent = "Começa em " + ESTADO_INICIAL + ".";
+  passo.textContent = pegarTexto("simComeca") + ESTADO_INICIAL + ".";
   await esperar(TEMPO_ENTRE_LETRAS);
 
   for (let i = 0; i < sentenca.length; i++) {
@@ -146,7 +146,7 @@ async function executarSentenca(sentenca) {
 
     destacarLetra(i);
     acenderDesenho(estados, transicoes);
-    passo.textContent = "Leu " + sentenca[i] + ". Pode estar em " + juntarEstados(estados) + ".";
+    passo.textContent = pegarTexto("simLeu") + sentenca[i] + pegarTexto("simPodeEstar") + juntarEstados(estados) + ".";
     await esperar(TEMPO_ENTRE_LETRAS);
   }
 
@@ -158,11 +158,11 @@ async function executarSentenca(sentenca) {
   acenderDesenho(estados, []);
 
   if (estados.includes(ESTADO_FINAL)) {
-    passo.textContent = "Um dos caminhos terminou em " + ESTADO_FINAL + ", o estado final.";
-    mostrarResultado("Aceita", true);
+    passo.textContent = pegarTexto("simTerminou") + ESTADO_FINAL + pegarTexto("simEstadoFinal");
+    mostrarResultado(pegarTexto("simAceita"), true);
   } else {
-    passo.textContent = "Nenhum caminho terminou em " + ESTADO_FINAL + ", o estado final.";
-    mostrarResultado("Rejeitada", false);
+    passo.textContent = pegarTexto("simNaoTerminou") + ESTADO_FINAL + pegarTexto("simEstadoFinal");
+    mostrarResultado(pegarTexto("simRejeitada"), false);
   }
 }
 
@@ -184,7 +184,7 @@ function adicionarEventosDoFormulario() {
     if (sentenca === "") {
       // Para a execução que estiver rodando, pra ela não apagar o aviso
       numeroDaExecucao = numeroDaExecucao + 1;
-      document.querySelector("#sim-passo").textContent = "Digite uma sentença com as letras a e b.";
+      document.querySelector("#sim-passo").textContent = pegarTexto("simDigite");
       mostrarResultado("", false);
       input.focus();
       return;
