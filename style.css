@@ -472,16 +472,15 @@ main {
   transform: translateY(0);
 }
 
-/* Celular não tem mouse: as setas já aparecem desenhadas */
-@media (hover: none) {
-  .contato-seta path {
-    stroke-dashoffset: 0;
-  }
+/* Celular não tem mouse: o script.js coloca a classe "setas-visiveis"
+   quando os links aparecem na tela, e aí as setas se desenham */
+.contato-lista.setas-visiveis .contato-seta path {
+  stroke-dashoffset: 0;
+}
 
-  .contato-nota {
-    opacity: 1;
-    transform: none;
-  }
+.contato-lista.setas-visiveis .contato-nota {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* Quem pediu menos animação vê tudo pronto, sem o desenho */
