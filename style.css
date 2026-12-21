@@ -156,6 +156,21 @@ img {
   border: 1px solid var(--linha);
 }
 
+/* Uma "mancha" da cor do fundo atrás do texto, que esconde os pontinhos
+   só ali e vai sumindo nas bordas, pra leitura ficar limpa */
+.hero-texto {
+  position: relative;
+}
+
+.hero-texto::before {
+  content: "";
+  position: absolute;
+  inset: -56px -64px;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--fundo) 72%, transparent 100%);
+  pointer-events: none;
+}
+
 .hero-local {
   font-family: var(--fonte-mono);
   font-size: 0.8rem;
