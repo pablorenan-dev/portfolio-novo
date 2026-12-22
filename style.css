@@ -953,6 +953,17 @@ main {
   margin-bottom: 20px;
 }
 
+/* A primeira frase é maior, no mesmo tamanho da frase que abre os projetos */
+.sobre-texto .sobre-abertura {
+  max-width: 24em;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--texto);
+  margin-bottom: 28px;
+}
+
 .gato {
   align-self: start;
 }
