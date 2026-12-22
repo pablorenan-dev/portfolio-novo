@@ -109,6 +109,9 @@
 
   </div>
 
+  <!-- Espaço vazio onde a foto do topo vira um notebook em 3D (nuvem.js). Sem a nuvem, ele não aparece -->
+  <div class="palco" aria-hidden="true"></div>
+
   <main>
 
     <!-- ======== PROJETOS ======== -->
@@ -222,6 +225,8 @@
             </div>
           </div>
           <div class="simulador" id="simulador">
+            <!-- O simulador roda exemplos sozinho até alguém pausar ou testar uma sentença -->
+            <button class="destaque-pausa sim-pausa" id="sim-pausa" type="button" aria-label="Tocar ou pausar a demonstração do simulador">Tocar</button>
             <svg class="sim-desenho" viewBox="0 0 640 170" role="img" aria-label="Autômato com quatro estados, de q0 a q3. O q0 é o inicial e fica nele mesmo lendo a ou b. Lendo a vai de q0 pra q1, lendo b de q1 pra q2 e lendo b de q2 pra q3, que é o final.">
               <g class="sim-inicio">
                 <path d="M14 120 L46 120" />
@@ -347,13 +352,18 @@
 
       <div class="sobre-conteudo">
         <div class="sobre-texto">
+          <p class="sobre-abertura">Comecei a programar no curso técnico do Senac, antes do boom das IAs.</p>
           <p>
-            Comecei a programar no Senac, com JavaScript, PHP, C# e Windows Forms, e hoje curso Ciência da Computação na UNISC.
-            No meio do caminho passei por front-end, APIs, banco de dados e até jogos em Python e 3D no navegador.
+            Foi lá que aprendi a base, com JavaScript, PHP, C# e Windows Forms.
+            No meio do caminho passei por front-end, APIs, banco de dados e até jogos, em Python e em 3D no navegador. Um pouco de tudo.
+          </p>
+          <p>
+            Hoje curso Ciência da Computação na UNISC e trabalho com suporte técnico na Sellflux, mexendo com DNS, APIs e webhooks.
+            No suporte eu vejo de perto o que trava na mão do cliente.
           </p>
           <p>
             O que eu mais gosto é ver o sistema funcionando na mão de quem usa.
-            Por isso a maioria dos meus projetos nasce de uma necessidade real: minha rotina na faculdade, uma oficina, um restaurante.
+            O MotoGest começou como um trabalho em equipe na UNISC, com o back-end por minha conta, e hoje meus pais usam ele de verdade.
           </p>
         </div>
 
@@ -418,6 +428,7 @@
   <script src="simulador.js"></script>
   <script src="retratos.js"></script>
   <script src="pontos.js"></script>
+  <script src="nuvem.js"></script>
   <script src="cobra.js"></script>
   <script src="menu.js"></script>
 

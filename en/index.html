@@ -110,6 +110,9 @@
 
   </div>
 
+  <!-- Espaço vazio onde a foto do topo vira um notebook em 3D (nuvem.js). Sem a nuvem, ele não aparece -->
+  <div class="palco" aria-hidden="true"></div>
+
   <main>
 
     <!-- ======== PROJETOS ======== -->
@@ -223,6 +226,8 @@
             </div>
           </div>
           <div class="simulador" id="simulador">
+            <!-- O simulador roda exemplos sozinho até alguém pausar ou testar uma sentença -->
+            <button class="destaque-pausa sim-pausa" id="sim-pausa" type="button" aria-label="Play or pause the simulator demo">Play</button>
             <svg class="sim-desenho" viewBox="0 0 640 170" role="img" aria-label="Automaton with four states, q0 to q3. q0 is the initial state and stays in itself when reading a or b. Reading a goes from q0 to q1, reading b goes from q1 to q2 and reading b goes from q2 to q3, the final state.">
               <g class="sim-inicio">
                 <path d="M14 120 L46 120" />
@@ -348,13 +353,18 @@
 
       <div class="sobre-conteudo">
         <div class="sobre-texto">
+          <p class="sobre-abertura">I started programming in a technical course at Senac, before the AI boom.</p>
           <p>
-            I started programming at Senac, a technical school, with JavaScript, PHP, C# and Windows Forms, and now I study Computer Science at UNISC.
-            Along the way I worked on front-end, APIs, databases and even games in Python and 3D in the browser.
+            That is where I learned the basics, with JavaScript, PHP, C# and Windows Forms.
+            Along the way I worked on front-end, APIs, databases and even games, in Python and in 3D in the browser. A bit of everything.
+          </p>
+          <p>
+            Today I study Computer Science at UNISC and work in technical support at Sellflux, dealing with DNS, APIs and webhooks.
+            In support I see up close what breaks in the customer's hands.
           </p>
           <p>
             What I like most is seeing a system work in the hands of the people who use it.
-            That is why most of my projects come from a real need: my college routine, a repair shop, a restaurant.
+            MotoGest started as a team project at UNISC, where I built the back end, and today my parents actually use it.
           </p>
         </div>
 
@@ -419,6 +429,7 @@
   <script src="../simulador.js"></script>
   <script src="../retratos.js"></script>
   <script src="../pontos.js"></script>
+  <script src="../nuvem.js"></script>
   <script src="../cobra.js"></script>
   <script src="../menu.js"></script>
 

@@ -21,6 +21,15 @@ A `imagem-do-link.png` aparece quando alguém manda o link do site. Pra refazer,
 
 A versão em inglês fica em `en/index.html`. Mudou um texto no `index.html`, muda lá também. Os textos que o JavaScript escreve ficam no `textos.js`, nos dois idiomas.
 
+## Nuvem de pontos em 3D
+
+O `nuvem.js` desmancha a foto do topo em pontos, que montam um notebook em 3D. Ele abre com a rolagem, com o vídeo do primeiro projeto rodando na tela, e depois os pontos formam a tela de cada projeto, até o simulador.
+Quem desenha é a placa de vídeo (WebGL), sem biblioteca. Sem WebGL, ou pra quem pediu menos animação, o site aparece normal, sem a nuvem.
+
+- As medidas do notebook ficam no `NOTEBOOK`, no começo do arquivo, e o adesivo da tampa vem do `RETRATO_CHIQUINHO`.
+- O espaço vazio onde ele abre é o `.palco` do `style.css`. Mais alto, ele abre mais devagar.
+- Projeto novo com vídeo entra na sequência sozinho, é só usar a classe `destaque-midia`.
+
 ## Cobra do Hiss Havoc
 
 A `projetos/cobra.png` foi desenhada com o código do próprio jogo. O `cobra.js` escolhe qual quadro mostrar.
