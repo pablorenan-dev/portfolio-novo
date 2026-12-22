@@ -109,7 +109,7 @@
 
   </div>
 
-  <!-- Espaço vazio onde a foto do topo cresce e vira 3D (nuvem.js). Sem a nuvem, ele não aparece -->
+  <!-- Espaço vazio onde a foto do topo vira um notebook em 3D (nuvem.js). Sem a nuvem, ele não aparece -->
   <div class="palco" aria-hidden="true"></div>
 
   <main>
@@ -225,6 +225,8 @@
             </div>
           </div>
           <div class="simulador" id="simulador">
+            <!-- O simulador roda exemplos sozinho até alguém pausar ou testar uma sentença -->
+            <button class="destaque-pausa sim-pausa" id="sim-pausa" type="button" aria-label="Tocar ou pausar a demonstração do simulador">Tocar</button>
             <svg class="sim-desenho" viewBox="0 0 640 170" role="img" aria-label="Autômato com quatro estados, de q0 a q3. O q0 é o inicial e fica nele mesmo lendo a ou b. Lendo a vai de q0 pra q1, lendo b de q1 pra q2 e lendo b de q2 pra q3, que é o final.">
               <g class="sim-inicio">
                 <path d="M14 120 L46 120" />

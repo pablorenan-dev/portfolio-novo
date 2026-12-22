@@ -1,23 +1,49 @@
 // ======== NUVEM DE PONTOS EM 3D ========
 
 // Uma nuvem só de pontos acompanha a rolagem da página inteira:
-// 1. sai da foto do topo e vira o Pablo em 3D
-// 2. se desmancha e forma a tela do primeiro projeto, com as cores do vídeo rodando
-// 3. quando os pontos encostam um no outro, o vídeo de verdade aparece no lugar deles
-// 4. voa pro próximo projeto, e depois do último vai embora
+// 1. sai da foto do topo e monta um notebook fechado
+// 2. o notebook abre, com o vídeo do primeiro projeto rodando na tela dele
+// 3. a tela do notebook voa pro lugar do projeto, e os pontos do corpo dele completam a imagem
+// 4. quando os pontos encostam um no outro, o vídeo de verdade aparece no lugar deles
+// 5. voa pro próximo projeto, até o simulador, e depois vai embora
 //
 // São milhares de pontos, então quem desenha é a placa de vídeo (WebGL).
 // O JavaScript só conta pra ela em que parte do caminho a nuvem está.
-// O volume da foto vem da pablo-profundidade.png: quanto mais claro, mais perto.
 
 // Os pontos ficam numa grade com a mesma proporção dos vídeos (16 por 10)
 const GRADE_DO_PC = { colunas: 304, linhas: 190 };
 const GRADE_DO_CELULAR = { colunas: 160, linhas: 100 };
 
-// Paradas do caminho. As telas dos projetos vêm depois da pessoa: 2, 3 e 4
+// Paradas do caminho. As telas dos projetos vêm depois do notebook: 2, 3, 4 e 5
 const PARADA_FOTO = 0;
-const PARADA_PESSOA = 1;
+const PARADA_NOTEBOOK = 1;
 const PRIMEIRA_TELA = 2;
+
+// O que a nuvem está formando. A placa de vídeo recebe esses mesmos números
+const FORMA_FOTO = 0;
+const FORMA_NOTEBOOK = 1;
+const FORMA_TELA = 2;
+const FORMA_LONGE = 3;
+
+// Medidas do notebook. A largura dele vale 1 e o resto é em relação a ela
+const NOTEBOOK = {
+  larguraDaTela: 0.94,
+  alturaDaTela: 0.5875,
+  inicioDaTela: 0.032,
+  alturaDaTampa: 0.64,
+  profundidade: 0.67,
+  espessura: 0.026
+};
+
+// O adesivo do Chiquinho nas costas da tampa, com a mesma proporção do retrato dele
+const ADESIVO = { largura: 0.336, altura: 0.42, comeco: 0.11 };
+
+// Partes do notebook. As três primeiras ficam na tampa e giram junto com ela
+const PARTE_TELA = 0;
+const PARTE_BORDA_DA_TAMPA = 1;
+const PARTE_COSTAS = 2;
+const PARTE_TECLADO = 3;
+const PARTE_BASE = 4;
 
 // Quantos textos a nuvem consegue desviar ao mesmo tempo
 const MAXIMO_DE_TEXTOS = 8;
@@ -29,22 +55,24 @@ const TEMPO_PARADO = 160;
 // Roda uma vez pra cada ponto e decide onde ele fica
 const PROGRAMA_DOS_PONTOS = `
   attribute vec2 aGrade;     // lugar do ponto na tela do projeto, de 0 a 1
-  attribute vec4 aPessoa;    // lugar na foto (x, y), profundidade e força
+  attribute vec4 aNotebook;  // lugar no notebook (x, y, z) e a parte dele
+  attribute float aTom;      // claridade no notebook. Acima de 1 é a cor de acento
   attribute float aSorte;    // número sorteado, de 0 a 1
 
   uniform vec2 uJanela;
   uniform float uNitidez;
   uniform float uTempo;
   uniform float uVoo;        // 0 = saindo, 1 = chegou
-  uniform mediump float uSaiDaPessoa;
-  uniform mediump float uVaiEmbora;
-  uniform vec3 uPessoa;      // centro (x, y) e tamanho
-  uniform vec2 uGiro;
+  uniform mediump float uFormaDe;
+  uniform mediump float uFormaPara;
+  uniform vec3 uFotoNaJanela;     // centro (x, y) e largura
+  uniform vec3 uNotebook;    // centro (x, y) e largura
+  uniform vec2 uGiro;        // pro lado e pra baixo
+  uniform float uTampa;      // ângulo da tampa: 0 é fechada
   uniform vec4 uTelaDe;      // centro (x, y), largura e altura
   uniform vec4 uTelaPara;
-  uniform float uColunas;
+  uniform vec2 uGrade;       // quantas colunas e linhas de pontos
   uniform float uSomeNoMeio;
-  uniform float uPontoDaPessoa;
   uniform float uForcaDosTextos[${MAXIMO_DE_TEXTOS}];
   uniform vec4 uTextos[${MAXIMO_DE_TEXTOS}];
 
@@ -52,25 +80,55 @@ const PROGRAMA_DOS_PONTOS = `
   varying vec2 vFoto;
   varying float vParte;
   varying float vForca;
-  varying float vNaPessoa;
   varying float vFechado;
   varying float vBrilho;
+  varying float vParteDoNotebook;
+  varying float vTom;
 
   const float PI = 3.14159265;
-  const float DISTANCIA_DA_CAMERA = 1500.0;
+  const float DISTANCIA_DA_CAMERA = 1900.0;
 
-  // Coloca o ponto na foto em 3D e gira em volta do centro
-  vec3 lugarNaPessoa() {
-    vec3 lugar = vec3(aPessoa.xy - 0.5, (aPessoa.z - 0.62) * 0.62) * uPessoa.z;
-    float x = lugar.x * cos(uGiro.x) + lugar.z * sin(uGiro.x);
-    float z = lugar.z * cos(uGiro.x) - lugar.x * sin(uGiro.x);
-    float y = lugar.y * cos(uGiro.y) - z * sin(uGiro.y);
-    z = z * cos(uGiro.y) + lugar.y * sin(uGiro.y);
-    return vec3(uPessoa.xy + vec2(x, y), z);
+  bool ehForma(float forma, float numero) {
+    return abs(forma - numero) < 0.5;
   }
 
-  vec3 lugarNaTela(vec4 tela) {
-    return vec3(tela.xy + (aGrade - 0.5) * tela.zw, 0.0);
+  // Dobra a grade quadrada num círculo, sem cruzar os pontos. Vai de -1 a 1
+  vec2 lugarNoCirculo() {
+    vec2 lugar = aGrade * 2.0 - 1.0;
+    return lugar * sqrt(1.0 - lugar.yx * lugar.yx * 0.5);
+  }
+
+  // Coloca o ponto no notebook, abre a tampa e gira tudo em volta do meio
+  vec3 lugarNoNotebook() {
+    vec3 lugar = aNotebook.xyz;
+
+    // Na tampa, o y é a distância até a dobradiça e o z é a grossura
+    if (aNotebook.w < ${PARTE_COSTAS}.5) {
+      lugar.y = -0.004 - sin(uTampa) * aNotebook.y + cos(uTampa) * aNotebook.z;
+      lugar.z = cos(uTampa) * aNotebook.y + sin(uTampa) * aNotebook.z;
+    }
+    lugar -= vec3(0.0, -0.25, 0.22);
+
+    float x = lugar.x * cos(uGiro.x) + lugar.z * sin(uGiro.x);
+    float z = lugar.z * cos(uGiro.x) - lugar.x * sin(uGiro.x);
+    float y = lugar.y * cos(uGiro.y) + z * sin(uGiro.y);
+    z = z * cos(uGiro.y) - lugar.y * sin(uGiro.y);
+    return vec3(uNotebook.xy, 0.0) + vec3(x, y, z) * uNotebook.z;
+  }
+
+  // Esconde as partes do notebook que estão viradas pro outro lado ou tampadas
+  float forcaNoNotebook() {
+    float virada = smoothstep(0.0, 0.35, sin(uTampa - uGiro.y));
+    if (aNotebook.w < ${PARTE_TELA}.5) {
+      return virada;
+    }
+    if (ehForma(aNotebook.w, ${PARTE_COSTAS}.0)) {
+      return 1.0 - virada;
+    }
+    if (ehForma(aNotebook.w, ${PARTE_TECLADO}.0)) {
+      return smoothstep(0.45, 1.0, uTampa);
+    }
+    return 1.0;
   }
 
   // Os cantos das telas são arredondados: ali não tem ponto
@@ -91,61 +149,98 @@ const PROGRAMA_DOS_PONTOS = `
     return longe;
   }
 
+  // Junta o que cada forma precisa: lugar (x, y, z) e tamanho do ponto
+  vec4 lugarNaForma(float forma, vec4 tela) {
+    if (ehForma(forma, ${FORMA_FOTO}.0)) {
+      return vec4(uFotoNaJanela.xy + lugarNoCirculo() * uFotoNaJanela.z * 0.5, 0.0, uFotoNaJanela.z / uGrade.y * 1.3);
+    }
+    if (ehForma(forma, ${FORMA_NOTEBOOK}.0)) {
+      // Na tela do notebook vai só metade dos pontos, então eles são um pouco maiores
+      float tamanho = 0.94 / uGrade.x * 1.42;
+      if (aNotebook.w > 0.5) {
+        tamanho = 1.12 / uGrade.x;
+      }
+      // Nas teclas os pontos se encostam
+      if (ehForma(aNotebook.w, ${PARTE_TECLADO}.0)) {
+        tamanho = 1.5 / uGrade.x;
+      }
+      return vec4(lugarNoNotebook(), tamanho * uNotebook.z);
+    }
+    return vec4(tela.xy + (aGrade - 0.5) * tela.zw, 0.0, max(tela.z / uGrade.x, tela.w / uGrade.y) * 0.92);
+  }
+
+  float forcaNaForma(float forma, vec4 tela) {
+    if (ehForma(forma, ${FORMA_FOTO}.0)) {
+      return 1.0;
+    }
+    if (ehForma(forma, ${FORMA_NOTEBOOK}.0)) {
+      return forcaNoNotebook();
+    }
+    if (ehForma(forma, ${FORMA_TELA}.0)) {
+      return forcaNaTela(tela);
+    }
+    return 0.0;
+  }
+
   void main() {
+    // A tela do notebook voa inteira pro lugar do projeto. O resto dos pontos voa solto
+    float inteira = 0.0;
+    if (ehForma(uFormaDe, ${FORMA_NOTEBOOK}.0) && aNotebook.w < 0.5) {
+      inteira = 1.0;
+    }
+
     // Cada ponto sai numa hora: a onda atravessa a tela, com um pouco de sorteio
     float ordem = mix(aGrade.x * 0.6 + aGrade.y * 0.4, aSorte, 0.3);
+    ordem = mix(ordem, 0.4, inteira);
     float parte = clamp(uVoo * 1.7 - ordem * 0.7, 0.0, 1.0);
     parte = parte * parte * (3.0 - 2.0 * parte);
 
-    vec3 saida = lugarNaTela(uTelaDe);
-    if (uSaiDaPessoa > 0.5) {
-      saida = lugarNaPessoa();
+    vec4 saida = lugarNaForma(uFormaDe, uTelaDe);
+    vec4 chegada = lugarNaForma(uFormaPara, uTelaPara);
+    if (ehForma(uFormaPara, ${FORMA_LONGE}.0)) {
+      chegada = saida + vec4((aSorte - 0.5) * 500.0, -uJanela.y * (0.3 + aSorte * 0.7), 300.0, 0.0);
     }
 
-    vec3 chegada = lugarNaTela(uTelaPara);
-    if (uVaiEmbora > 0.5) {
-      chegada = saida + vec3((aSorte - 0.5) * 500.0, -uJanela.y * (0.3 + aSorte * 0.7), 300.0);
-    }
-
-    vec3 lugar = mix(saida, chegada, parte);
+    vec4 juntos = mix(saida, chegada, parte);
+    vec3 lugar = juntos.xyz;
+    float altura = sin(parte * PI);
+    float solto = altura * (1.0 - inteira);
 
     // No meio do voo a folha de pontos ondula, e alguns chegam bem perto da câmera
-    float altura = sin(parte * PI);
     float onda = sin(aGrade.x * 7.0 + uTempo * 0.7 + parte * 3.0) + cos(aGrade.y * 5.0 - uTempo * 0.5);
     float sorteLateral = fract(aSorte * 57.31) - 0.5;
     float muitoPerto = pow(aSorte, 12.0);
-    lugar.z += altura * (onda * 130.0 + (aSorte - 0.5) * 160.0 + muitoPerto * 700.0);
-    lugar.x += altura * (sin(aGrade.y * 6.0 + uTempo * 0.6) * 60.0 + sorteLateral * 90.0);
-    lugar.y += altura * (cos(aGrade.x * 6.0 + uTempo * 0.5) * 70.0 + (fract(aSorte * 91.7) - 0.5) * 90.0);
+    lugar.z += solto * (onda * 130.0 + (aSorte - 0.5) * 160.0 + muitoPerto * 900.0);
+    lugar.x += solto * (sin(aGrade.y * 6.0 + uTempo * 0.6) * 60.0 + sorteLateral * 90.0);
+    lugar.y += solto * (cos(aGrade.x * 6.0 + uTempo * 0.5) * 70.0 + (fract(aSorte * 91.7) - 0.5) * 90.0);
 
     // Quanto mais perto da câmera, maior e mais longe do centro
     float zoom = DISTANCIA_DA_CAMERA / (DISTANCIA_DA_CAMERA - lugar.z);
     vec2 naJanela = uJanela * 0.5 + (lugar.xy - uJanela * 0.5) * zoom;
 
-    vNaPessoa = uSaiDaPessoa * (1.0 - parte);
-    float forcaSaida = mix(forcaNaTela(uTelaDe), aPessoa.w, uSaiDaPessoa);
-    float forcaChegada = mix(forcaNaTela(uTelaPara), 0.0, uVaiEmbora);
-    vForca = mix(forcaSaida, forcaChegada, parte);
-    vForca *= mix(1.0, 0.35, muitoPerto * altura);
+    vForca = mix(forcaNaForma(uFormaDe, uTelaDe), forcaNaForma(uFormaPara, uTelaPara), parte);
+    vForca *= mix(1.0, 0.35, muitoPerto * solto);
     vForca *= longeDosTextos(naJanela);
     // No celular o texto ocupa a largura toda, então os pontos somem no meio do voo
     vForca *= 1.0 - uSomeNoMeio * smoothstep(0.15, 0.5, parte) * (1.0 - smoothstep(0.55, 0.85, parte));
 
-    // Perto do fim os pontos crescem e encostam um no outro, até virar imagem
-    float noFim = smoothstep(0.93, 1.0, uVoo) * (1.0 - uVaiEmbora);
-    float noComeco = (1.0 - smoothstep(0.0, 0.05, uVoo)) * (1.0 - uSaiDaPessoa);
-    vFechado = max(noFim, noComeco);
-
-    float larguraDaTela = mix(uTelaDe.z, uTelaPara.z, parte);
-    float pontoDaTela = larguraDaTela / uColunas * mix(0.92, 1.3, vFechado);
-    float tamanho = mix(pontoDaTela, uPontoDaPessoa, vNaPessoa);
+    // Perto da foto ou de uma tela os pontos crescem e encostam um no outro, até virar imagem
+    vFechado = 0.0;
+    if (ehForma(uFormaPara, ${FORMA_TELA}.0)) {
+      vFechado = smoothstep(0.93, 1.0, uVoo);
+    }
+    if (ehForma(uFormaDe, ${FORMA_NOTEBOOK}.0) == false) {
+      vFechado = max(vFechado, 1.0 - smoothstep(0.0, 0.05, uVoo));
+    }
 
     vGrade = aGrade;
-    vFoto = aPessoa.xy;
+    vFoto = lugarNoCirculo() * 0.5 + 0.5;
     vParte = parte;
-    vBrilho = altura;
+    vBrilho = solto;
+    vParteDoNotebook = aNotebook.w;
+    vTom = aTom;
     gl_Position = vec4(naJanela.x / uJanela.x * 2.0 - 1.0, 1.0 - naJanela.y / uJanela.y * 2.0, -lugar.z / 3000.0, 1.0);
-    gl_PointSize = max(tamanho * zoom * uNitidez, 1.0);
+    gl_PointSize = max(juntos.w * mix(1.0, 1.42, vFechado) * zoom * uNitidez, 1.0);
   }
 `;
 
@@ -156,39 +251,63 @@ const PROGRAMA_DAS_CORES = `
   uniform sampler2D uFoto;
   uniform sampler2D uImagemDe;
   uniform sampler2D uImagemPara;
-  uniform float uSaiDaPessoa;
-  uniform float uVaiEmbora;
+  uniform float uFormaDe;
+  uniform float uFormaPara;
+  uniform float uLigado;     // 0 = tela do notebook apagada, 1 = acesa
   uniform float uForca;
 
   varying vec2 vGrade;
   varying vec2 vFoto;
   varying float vParte;
   varying float vForca;
-  varying float vNaPessoa;
   varying float vFechado;
   varying float vBrilho;
+  varying float vParteDoNotebook;
+  varying float vTom;
+
+  // As mesmas cores calmas que o style.css dá pra foto
+  vec3 corDaFoto() {
+    vec3 foto = texture2D(uFoto, vFoto).rgb;
+    float cinza = dot(foto, vec3(0.3, 0.59, 0.11));
+    return mix(foto, vec3(cinza), 0.35);
+  }
+
+  vec3 corDoNotebook(vec3 corDaTela) {
+    if (vParteDoNotebook < 0.5) {
+      return mix(vec3(0.05, 0.053, 0.055), corDaTela * 1.45, uLigado);
+    }
+    if (vTom > 1.0) {
+      return vec3(0.83, 0.847, 0.541);
+    }
+    // A tela acesa ilumina um pouco o resto
+    return vec3(0.925, 0.922, 0.902) * vTom * (0.8 + uLigado * 0.2);
+  }
+
+  vec3 corDaForma(float forma, vec3 corDaTela) {
+    if (forma < 0.5) {
+      return corDaFoto();
+    }
+    if (forma < 1.5) {
+      return corDoNotebook(corDaTela);
+    }
+    return corDaTela;
+  }
 
   void main() {
-    // Ponto redondo, que vira quadrado quando a tela se fecha
+    // Ponto redondo, que vira quadrado quando a imagem se fecha
     vec2 lugar = abs(gl_PointCoord - 0.5) * 2.0;
-    float redondo = length(lugar);
-    float quadrado = max(lugar.x, lugar.y);
-    float distancia = mix(redondo, quadrado, vFechado);
+    float distancia = mix(length(lugar), max(lugar.x, lugar.y), vFechado);
 
-    vec3 foto = texture2D(uFoto, vFoto).rgb;
-    float brilho = dot(foto, vec3(0.3, 0.59, 0.11));
-    // Cores da foto um pouco mais calmas, e as partes escuras sem sumir no fundo
-    foto = mix(foto, vec3(brilho), 0.3) * 1.08 + vec3(0.13, 0.13, 0.12);
-
-    vec3 corSaida = mix(texture2D(uImagemDe, vGrade).rgb, foto, uSaiDaPessoa);
-    vec3 corChegada = mix(texture2D(uImagemPara, vGrade).rgb, corSaida, uVaiEmbora);
+    vec3 corSaida = corDaForma(uFormaDe, texture2D(uImagemDe, vGrade).rgb);
+    vec3 corChegada = corSaida;
+    if (uFormaPara < 2.5) {
+      corChegada = corDaForma(uFormaPara, texture2D(uImagemPara, vGrade).rgb);
+    }
     vec3 cor = mix(corSaida, corChegada, smoothstep(0.35, 0.85, vParte));
     // No meio do voo os pontos acendem, senão as telas escuras somem no fundo
     cor = cor * (1.0 + vBrilho * 0.8) + vec3(0.05) * vBrilho;
 
-    // Na foto, parte clara tem ponto grande e parte escura tem ponto pequeno
-    float raio = mix(1.0, 0.72 + brilho * 0.4, vNaPessoa);
-    float forca = vForca * uForca * (1.0 - smoothstep(raio - 0.25, raio, distancia) * (1.0 - vFechado));
+    float forca = vForca * uForca * (1.0 - smoothstep(0.72, 1.0, distancia) * (1.0 - vFechado));
     if (forca < 0.03) {
       discard;
     }
@@ -206,8 +325,6 @@ const nuvem = {
   lugares: {},
   grade: null,
   totalDePontos: 0,
-  // Parte da foto que a pessoa ocupa, usada pra calcular o tamanho dos pontos
-  areaDaPessoa: 1,
   largura: 0,
   altura: 0,
   nitidez: 1,
@@ -220,13 +337,15 @@ const nuvem = {
   parada: 0,
   alvo: 0,
   forca: 0,
-  // De 0 a 1: quanto a foto do topo virou 3D com o mouse em cima
-  mouseNaFoto: false,
-  viradaDoMouse: 0,
+  // Quanto do palco já passou, de 0 a 1. É o que abre o notebook
+  abertura: 0,
   mouseX: 0,
   mouseY: 0,
   giroX: 0,
   giroY: 0,
+  tampa: 0,
+  ligado: 0,
+  ultimaTentativaDoVideo: 0,
   ultimaRolagem: 0,
   ultimoQuadro: 0,
   desenhando: false
@@ -240,6 +359,12 @@ function limitar(numero, minimo, maximo) {
 // Acha o valor entre dois números. Ex.: misturar(0, 10, 0.5) -> 5
 function misturar(inicio, fim, parte) {
   return inicio + (fim - inicio) * parte;
+}
+
+// Vai de 0 a 1 começando e terminando devagar, no trecho entre "inicio" e "fim"
+function andarDevagar(parte, inicio, fim) {
+  const andou = limitar((parte - inicio) / (fim - inicio), 0, 1);
+  return andou * andou * (3 - 2 * andou);
 }
 
 // ======== PREPARO DO WEBGL ========
@@ -267,8 +392,9 @@ function criarPrograma(gl) {
   gl.useProgram(programa);
 
   const nomes = [
-    "uJanela", "uNitidez", "uTempo", "uVoo", "uSaiDaPessoa", "uVaiEmbora", "uPessoa", "uGiro",
-    "uTelaDe", "uTelaPara", "uColunas", "uSomeNoMeio", "uPontoDaPessoa", "uTextos", "uForcaDosTextos", "uFoto", "uImagemDe", "uImagemPara", "uForca"
+    "uJanela", "uNitidez", "uTempo", "uVoo", "uFormaDe", "uFormaPara", "uFotoNaJanela", "uNotebook", "uGiro", "uTampa",
+    "uTelaDe", "uTelaPara", "uGrade", "uSomeNoMeio", "uTextos", "uForcaDosTextos",
+    "uFoto", "uImagemDe", "uImagemPara", "uLigado", "uForca"
   ];
   nomes.forEach(function (nome) {
     nuvem.lugares[nome] = gl.getUniformLocation(programa, nome);
@@ -298,7 +424,7 @@ function enviarLista(gl, nome, lista, quantos) {
   gl.vertexAttribPointer(lugar, quantos, gl.FLOAT, false, 0, 0);
 }
 
-// ======== CRIAÇÃO DOS PONTOS ========
+// ======== TELAS DOS PROJETOS ========
 
 // Carrega uma imagem e espera ela ficar pronta
 function carregarImagem(endereco) {
@@ -314,119 +440,10 @@ function carregarImagem(endereco) {
   });
 }
 
-// Lê a imagem de profundidade e devolve um número de 0 a 255 pra cada pixel
-function lerProfundidade(imagem) {
-  const canvas = document.createElement("canvas");
-  canvas.width = imagem.naturalWidth;
-  canvas.height = imagem.naturalHeight;
-  const pincel = canvas.getContext("2d");
-  pincel.drawImage(imagem, 0, 0);
-  const cores = pincel.getImageData(0, 0, canvas.width, canvas.height).data;
-
-  // Cada pixel tem 4 números (vermelho, verde, azul e transparência). A imagem é cinza, basta o primeiro
-  const numeros = [];
-  for (let i = 0; i < cores.length; i += 4) {
-    numeros.push(cores[i]);
-  }
-  return { lado: canvas.width, numeros: numeros };
-}
-
-// Pega a profundidade num lugar da foto. Fora da pessoa é 0
-function pegarProfundidade(profundidade, x, y) {
-  const linha = limitar(Math.floor(y), 0, profundidade.lado - 1);
-  return profundidade.numeros[linha * profundidade.lado + x];
-}
-
-// Separa os pixels da foto que são da pessoa, linha por linha, de cima pra baixo
-function pegarPixelsDaPessoa(profundidade) {
-  const linhas = [];
-  let total = 0;
-
-  for (let y = 0; y < profundidade.lado; y++) {
-    const linha = { y: y, antes: total, pixels: [] };
-    for (let x = 0; x < profundidade.lado; x++) {
-      if (profundidade.numeros[y * profundidade.lado + x] > 0) {
-        linha.pixels.push(x);
-      }
-    }
-    total += linha.pixels.length;
-    linhas.push(linha);
-  }
-
-  return { linhas: linhas, total: total };
-}
-
-// Os pontos vão sumindo perto da borda da foto, pra pessoa não terminar num corte reto
-function calcularForcaNaBorda(x, y) {
-  const embaixo = limitar((1 - y) / 0.16, 0, 1);
-  const esquerda = limitar(x / 0.08, 0, 1);
-  const direita = limitar((1 - x) / 0.08, 0, 1);
-  return embaixo * Math.min(esquerda, direita);
-}
-
-// Cria todos os pontos. Cada um tem uma casa na tela do projeto e outra na pessoa.
-// A primeira linha da tela vira o cabelo e a última vira o moletom, assim os vizinhos continuam vizinhos
-function criarPontosDaNuvem(profundidade) {
-  const colunas = nuvem.grade.colunas;
-  const linhas = nuvem.grade.linhas;
-  const lado = profundidade.lado;
-  const pessoa = pegarPixelsDaPessoa(profundidade);
-  const total = colunas * linhas;
-
-  const grade = new Float32Array(total * 2);
-  const casas = new Float32Array(total * 4);
-  const sortes = new Float32Array(total);
-  let linhaDaFoto = 0;
-  let ponto = 0;
-
-  for (let linha = 0; linha < linhas; linha++) {
-    // Desce na foto até a linha que tem a mesma parte da pessoa já passada
-    const alvo = ((linha + 0.5) / linhas) * pessoa.total;
-    while (linhaDaFoto < lado - 1 && pessoa.linhas[linhaDaFoto + 1].antes <= alvo) {
-      linhaDaFoto++;
-    }
-    const pixels = pessoa.linhas[linhaDaFoto].pixels;
-    const parteDaLinha = (alvo - pessoa.linhas[linhaDaFoto].antes) / pixels.length;
-    // Onde a pessoa é estreita (no cabelo), as linhas ficam mais longe uma da outra
-    const espacoEntreLinhas = pessoa.total / linhas / pixels.length * 1.2;
-
-    for (let coluna = 0; coluna < colunas; coluna++) {
-      const pixel = pixels[Math.floor(((coluna + 0.5) / colunas) * pixels.length)];
-
-      // Um pouco de sorteio na altura, pra não dar pra ver as linhas da grade no rosto.
-      // Se o ponto caiu fora da pessoa, ele fica na linha dele mesmo
-      let altura = linhaDaFoto + parteDaLinha + (Math.random() - 0.5) * espacoEntreLinhas;
-      if (pegarProfundidade(profundidade, pixel, altura) === 0) {
-        altura = linhaDaFoto + parteDaLinha;
-      }
-
-      const numero = pegarProfundidade(profundidade, pixel, altura);
-      const x = (pixel + Math.random()) / lado;
-      const y = altura / lado;
-
-      grade[ponto * 2] = (coluna + 0.5) / colunas;
-      grade[ponto * 2 + 1] = (linha + 0.5) / linhas;
-      casas[ponto * 4] = x;
-      casas[ponto * 4 + 1] = y;
-      casas[ponto * 4 + 2] = numero / 255;
-      casas[ponto * 4 + 3] = calcularForcaNaBorda(x, y);
-      sortes[ponto] = Math.random();
-      ponto++;
-    }
-  }
-
-  nuvem.totalDePontos = total;
-  nuvem.areaDaPessoa = pessoa.total / (lado * lado);
-  enviarLista(nuvem.gl, "aGrade", grade, 2);
-  enviarLista(nuvem.gl, "aPessoa", casas, 4);
-  enviarLista(nuvem.gl, "aSorte", sortes, 1);
-}
-
-// ======== TELAS DOS PROJETOS ========
-
-// Guarda o vídeo de cada projeto e um canvas pequeno, com um pixel pra cada ponto
+// Guarda a tela de cada projeto e um canvas pequeno, com um pixel pra cada ponto.
+// O simulador também é uma tela, só que sem vídeo
 function criarTelas() {
-  document.querySelectorAll(".destaque-midia").forEach(function (midia) {
+  document.querySelectorAll(".destaque-midia, .simulador").forEach(function (midia) {
     const canvas = document.createElement("canvas");
     canvas.width = nuvem.grade.colunas;
     canvas.height = nuvem.grade.linhas;
@@ -441,6 +458,9 @@ function criarTelas() {
     };
     nuvem.telas.push(tela);
 
+    if (tela.video === null) {
+      return;
+    }
     // Enquanto o vídeo não toca, as cores vêm da capa dele
     carregarImagem(tela.video.poster).then(function (capa) {
       if (tela.ultimoTempo === -1) {
@@ -452,16 +472,27 @@ function criarTelas() {
   });
 }
 
-// Encolhe uma imagem pro canvas pequeno e manda as cores pra placa de vídeo
-function pintarTela(tela, fonte) {
+// Manda o canvas pequeno pra placa de vídeo
+function enviarCoresDaTela(tela) {
   const gl = nuvem.gl;
-  tela.pincel.drawImage(fonte, 0, 0, tela.canvas.width, tela.canvas.height);
   gl.bindTexture(gl.TEXTURE_2D, tela.imagem);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, tela.canvas);
 }
 
+// Encolhe uma imagem ou o quadro do vídeo pro canvas pequeno
+function pintarTela(tela, fonte) {
+  tela.pincel.drawImage(fonte, 0, 0, tela.canvas.width, tela.canvas.height);
+  enviarCoresDaTela(tela);
+}
+
 // Copia o quadro atual do vídeo, mas só se ele mudou desde a última vez
 function atualizarCoresDaTela(tela) {
+  if (tela.video === null) {
+    desenharSimuladorNoCanvas(tela);
+    enviarCoresDaTela(tela);
+    return;
+  }
+
   const temQuadro = tela.video.readyState >= 2 && tela.video.currentTime > 0;
   if (temQuadro === false || tela.video.currentTime === tela.ultimoTempo) {
     return;
@@ -470,10 +501,312 @@ function atualizarCoresDaTela(tela) {
   pintarTela(tela, tela.video);
 }
 
+// ======== SIMULADOR EM PONTOS ========
+
+// Copia o simulador pro canvas pequeno do jeito que ele está agora, com os estados acesos
+function desenharSimuladorNoCanvas(tela) {
+  const pincel = tela.pincel;
+  const area = tela.midia.getBoundingClientRect();
+
+  // Daqui pra frente as medidas são as mesmas da página, contando do canto do simulador
+  pincel.setTransform(tela.canvas.width / area.width, 0, 0, tela.canvas.height / area.height, 0, 0);
+  pincel.fillStyle = "#141516";
+  pincel.fillRect(0, 0, area.width, area.height);
+  pincel.textAlign = "center";
+  pincel.textBaseline = "alphabetic";
+
+  desenharAutomato(pincel, tela.midia.querySelector(".sim-desenho"), area);
+  tela.midia.querySelectorAll(".sim-fita span, .sim-passo, .sim-resultado, .sim-formulario label, .sim-formulario input, .sim-formulario button")
+    .forEach(function (elemento) {
+      desenharElemento(pincel, elemento, area);
+    });
+
+  pincel.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+// Desenha as setas, os estados e as letras do autômato
+function desenharAutomato(pincel, desenho, area) {
+  const lugar = desenho.getBoundingClientRect();
+  const escala = lugar.width / desenho.viewBox.baseVal.width;
+
+  pincel.save();
+  pincel.translate(lugar.left - area.left, lugar.top - area.top);
+  pincel.scale(escala, escala);
+
+  desenho.querySelectorAll("path, circle, text").forEach(function (parte) {
+    const estilo = getComputedStyle(parte);
+    // Um pouco mais grosso que na página, senão a linha some entre um ponto e outro
+    pincel.lineWidth = 3;
+    pincel.strokeStyle = estilo.stroke;
+    pincel.fillStyle = estilo.fill;
+
+    if (parte.tagName === "path") {
+      pincel.stroke(new Path2D(parte.getAttribute("d")));
+    }
+    if (parte.tagName === "circle") {
+      const circulo = new Path2D();
+      circulo.arc(parte.cx.baseVal.value, parte.cy.baseVal.value, parte.r.baseVal.value, 0, Math.PI * 2);
+      pincel.fill(circulo);
+      pincel.stroke(circulo);
+    }
+    if (parte.tagName === "text") {
+      pincel.font = estilo.fontSize + " " + estilo.fontFamily;
+      pincel.fillText(parte.textContent, Number(parte.getAttribute("x")), Number(parte.getAttribute("y")));
+    }
+  });
+
+  pincel.restore();
+}
+
+// Desenha um botão, um campo ou um texto do simulador: o fundo, a borda e o que está escrito
+function desenharElemento(pincel, elemento, area) {
+  const lugar = elemento.getBoundingClientRect();
+  const estilo = getComputedStyle(elemento);
+  const x = lugar.left - area.left;
+  const y = lugar.top - area.top;
+
+  pincel.fillStyle = estilo.backgroundColor;
+  pincel.fillRect(x, y, lugar.width, lugar.height);
+
+  if (elemento.matches("input, button")) {
+    pincel.lineWidth = 2;
+    pincel.strokeStyle = estilo.borderTopColor;
+    pincel.strokeRect(x, y, lugar.width, lugar.height);
+  }
+
+  let texto = elemento.textContent;
+  if (elemento.tagName === "INPUT") {
+    texto = elemento.value;
+  }
+  pincel.font = estilo.fontSize + " " + estilo.fontFamily;
+  pincel.fillStyle = estilo.color;
+  pincel.fillText(texto, x + lugar.width / 2, y + lugar.height / 2 + 5, lugar.width);
+}
+
 // Diz onde a tela do projeto está na janela: centro, largura e altura
 function medirTela(tela) {
   const area = tela.midia.getBoundingClientRect();
   return [area.left + area.width / 2, area.top + area.height / 2, area.width, area.height];
+}
+
+// ======== NOTEBOOK ========
+
+// Enche um retângulo com pontos em fileiras. O retângulo começa em (x, y)
+function encherRetangulo(quantos, x, y, largura, altura) {
+  const lugares = [];
+  const colunas = Math.max(1, Math.round(Math.sqrt(quantos * largura / altura)));
+  const linhas = Math.max(1, Math.round(quantos / colunas));
+
+  for (let linha = 0; linha < linhas; linha++) {
+    for (let coluna = 0; coluna < colunas; coluna++) {
+      lugares.push({
+        x: x + (coluna + 0.5) / colunas * largura,
+        y: y + (linha + 0.5) / linhas * altura
+      });
+    }
+  }
+  return lugares;
+}
+
+// Coloca pontos só no contorno de um retângulo com cantos arredondados
+function contornarRetangulo(quantos, x, y, largura, altura, raio) {
+  const lugares = [];
+  const retoX = largura - raio * 2;
+  const retoY = altura - raio * 2;
+  const curva = Math.PI * raio / 2;
+  const volta = (retoX + retoY + curva * 2) * 2;
+
+  // Cada lado: onde começa, pra que lado anda, o tamanho e o centro da curva no fim dele
+  const lados = [
+    { x: x + raio, y: y, andaX: 1, andaY: 0, tamanho: retoX, curvaX: x + largura - raio, curvaY: y + raio, angulo: -Math.PI / 2 },
+    { x: x + largura, y: y + raio, andaX: 0, andaY: 1, tamanho: retoY, curvaX: x + largura - raio, curvaY: y + altura - raio, angulo: 0 },
+    { x: x + largura - raio, y: y + altura, andaX: -1, andaY: 0, tamanho: retoX, curvaX: x + raio, curvaY: y + altura - raio, angulo: Math.PI / 2 },
+    { x: x, y: y + altura - raio, andaX: 0, andaY: -1, tamanho: retoY, curvaX: x + raio, curvaY: y + raio, angulo: Math.PI }
+  ];
+
+  for (let i = 0; i < quantos; i++) {
+    let andado = i / quantos * volta;
+    let numero = 0;
+    while (andado > lados[numero].tamanho + curva && numero < 3) {
+      andado -= lados[numero].tamanho + curva;
+      numero++;
+    }
+
+    const lado = lados[numero];
+    if (andado <= lado.tamanho) {
+      lugares.push({ x: lado.x + lado.andaX * andado, y: lado.y + lado.andaY * andado });
+    } else {
+      const angulo = lado.angulo + (andado - lado.tamanho) / raio;
+      lugares.push({ x: lado.curvaX + Math.cos(angulo) * raio, y: lado.curvaY + Math.sin(angulo) * raio });
+    }
+  }
+  return lugares;
+}
+
+// Cria os pontos da tampa: a borda em volta da tela e as costas dela.
+// Aqui o y é a distância até a dobradiça e o z é a grossura
+function criarTampa(quantos) {
+  const pontos = [];
+
+  // Três contornos, um na frente, um no meio e um atrás, dão a grossura da tampa
+  [0, -0.009, -0.018].forEach(function (z) {
+    contornarRetangulo(quantos * 0.045, -0.5, 0, 1, NOTEBOOK.alturaDaTampa, 0.025).forEach(function (lugar) {
+      pontos.push({ x: lugar.x, y: lugar.y, z: z, parte: PARTE_BORDA_DA_TAMPA, tom: 0.85 });
+    });
+  });
+
+  // As costas são lisas, com o Chiquinho no meio que nem um adesivo
+  encherRetangulo(quantos * 0.55, -0.49, 0.01, 0.98, NOTEBOOK.alturaDaTampa - 0.02).forEach(function (lugar) {
+    if (pegarClaridadeDoAdesivo(lugar.x, lugar.y) === 0) {
+      pontos.push({ x: lugar.x, y: lugar.y, z: -0.018, parte: PARTE_COSTAS, tom: 0.36 });
+    }
+  });
+
+  encherRetangulo(quantos * 0.42, -ADESIVO.largura / 2, ADESIVO.comeco, ADESIVO.largura, ADESIVO.altura).forEach(function (lugar) {
+    let claridade = pegarClaridadeDoAdesivo(lugar.x, lugar.y);
+    if (claridade === 0) {
+      return;
+    }
+    // Um pouco mais claro que o retrato, pra aparecer bem. Acima de 1 seria a cor de acento
+    claridade = Math.min(claridade * 1.2, 1);
+    // A parte clara dos olhos fica na cor de acento, igual no resto do site
+    if (claridade > 0.45 && ficaNoOlhoDoAdesivo(lugar.x, lugar.y) === true) {
+      claridade = 2;
+    }
+    pontos.push({ x: lugar.x, y: lugar.y, z: -0.021, parte: PARTE_COSTAS, tom: claridade });
+  });
+  return pontos;
+}
+
+// Diz a claridade do Chiquinho num lugar das costas da tampa. Fora dele é 0.
+// A cabeça aponta pra dobradiça, assim ele fica em pé com o notebook fechado
+function pegarClaridadeDoAdesivo(x, y) {
+  const coluna = Math.floor((x / ADESIVO.largura + 0.5) * RETRATO_CHIQUINHO.colunas);
+  const linha = Math.floor((y - ADESIVO.comeco) / ADESIVO.altura * RETRATO_CHIQUINHO.linhas);
+
+  if (coluna < 0 || coluna >= RETRATO_CHIQUINHO.colunas || linha < 0 || linha >= RETRATO_CHIQUINHO.linhas) {
+    return 0;
+  }
+  return Number(RETRATO_CHIQUINHO.numeros[linha * RETRATO_CHIQUINHO.colunas + coluna]) / 9;
+}
+
+// Diz se um lugar das costas da tampa cai dentro de um dos olhos do Chiquinho
+function ficaNoOlhoDoAdesivo(x, y) {
+  const parteX = x / ADESIVO.largura + 0.5;
+  const parteY = (y - ADESIVO.comeco) / ADESIVO.altura;
+
+  return RETRATO_CHIQUINHO.olhos.some(function (olho) {
+    const distanciaX = (parteX - olho.x) / olho.raioX;
+    const distanciaY = (parteY - olho.y) / olho.raioY;
+    return Math.hypot(distanciaX, distanciaY) < 1;
+  });
+}
+
+// Cria as teclas: cinco fileiras de quatorze e a barra de espaço embaixo
+function criarTeclado(quantos) {
+  const pontos = [];
+  const passoX = 0.86 / 14;
+  const passoZ = 0.058;
+  const teclas = [];
+
+  for (let fileira = 0; fileira < 5; fileira++) {
+    for (let coluna = 0; coluna < 14; coluna++) {
+      teclas.push({ x: -0.43 + coluna * passoX, z: 0.07 + fileira * passoZ, largura: passoX * 0.8, tom: 0.62 });
+    }
+  }
+  teclas.push({ x: -0.43 + 4 * passoX, z: 0.07 + 5 * passoZ, largura: passoX * 5.8, tom: 0.62 });
+  // A tecla Enter ganha a cor de acento do site
+  teclas[41].tom = 2;
+
+  teclas.forEach(function (tecla) {
+    const pontosDaTecla = quantos * tecla.largura / (passoX * 0.8 * 70 + passoX * 5.8);
+    encherRetangulo(pontosDaTecla, tecla.x, tecla.z, tecla.largura, passoZ * 0.76).forEach(function (lugar) {
+      pontos.push({ x: lugar.x, y: -0.003, z: lugar.y, parte: PARTE_TECLADO, tom: tecla.tom });
+    });
+  });
+
+  contornarRetangulo(quantos * 0.04, -0.15, 0.45, 0.3, 0.17, 0.012).forEach(function (lugar) {
+    pontos.push({ x: lugar.x, y: -0.002, z: lugar.y, parte: PARTE_TECLADO, tom: 0.6 });
+  });
+  return pontos;
+}
+
+// Cria a base: o fundo escuro embaixo das teclas e a borda em volta
+function criarBase(quantos) {
+  const pontos = [];
+
+  encherRetangulo(quantos * 0.6, -0.49, 0.01, 0.98, NOTEBOOK.profundidade - 0.02).forEach(function (lugar) {
+    pontos.push({ x: lugar.x, y: 0, z: lugar.y, parte: PARTE_BASE, tom: 0.17 });
+  });
+
+  // Quatro contornos, um embaixo do outro, dão a grossura da base
+  for (let camada = 0; camada < 4; camada++) {
+    const tom = 0.9 - camada * 0.2;
+    contornarRetangulo(quantos * 0.1, -0.5, 0, 1, NOTEBOOK.profundidade, 0.025).forEach(function (lugar) {
+      pontos.push({ x: lugar.x, y: NOTEBOOK.espessura * camada / 3, z: lugar.y, parte: PARTE_BASE, tom: tom });
+    });
+  }
+  return pontos;
+}
+
+// Junta todas as partes do corpo do notebook, menos a tela
+function criarCorpoDoNotebook(quantos) {
+  const tampa = criarTampa(quantos * 0.52);
+  const teclado = criarTeclado(quantos * 0.26);
+  const base = criarBase(quantos * 0.22);
+  return tampa.concat(teclado, base);
+}
+
+// ======== CRIAÇÃO DOS PONTOS ========
+
+// Cria todos os pontos. Cada um tem uma casa na tela do projeto e outra no notebook.
+// Os pontos se alternam que nem num tabuleiro de xadrez: um vai pra tela do notebook e o outro pro corpo.
+// Assim a tela dele já é a imagem do projeto, só com metade dos pontos
+function criarPontosDaNuvem() {
+  const colunas = nuvem.grade.colunas;
+  const linhas = nuvem.grade.linhas;
+  const total = colunas * linhas;
+  const corpo = criarCorpoDoNotebook(total / 2);
+
+  const grade = new Float32Array(total * 2);
+  const casas = new Float32Array(total * 4);
+  const tons = new Float32Array(total);
+  const sortes = new Float32Array(total);
+
+  for (let i = 0; i < total; i++) {
+    const coluna = i % colunas;
+    const linha = Math.floor(i / colunas);
+    const x = (coluna + 0.5) / colunas;
+    const y = (linha + 0.5) / linhas;
+
+    // Começa contando que o ponto é da tela
+    let casa = {
+      x: (x - 0.5) * NOTEBOOK.larguraDaTela,
+      y: NOTEBOOK.inicioDaTela + (1 - y) * NOTEBOOK.alturaDaTela,
+      z: 0.001,
+      parte: PARTE_TELA,
+      tom: 0
+    };
+    if ((coluna + linha) % 2 === 1) {
+      // Anda pela lista do corpo na mesma ordem dos pontos, repetindo ou pulando alguns pra dar a conta
+      casa = corpo[Math.floor(i / total * corpo.length)];
+    }
+
+    grade[i * 2] = x;
+    grade[i * 2 + 1] = y;
+    casas[i * 4] = casa.x;
+    casas[i * 4 + 1] = casa.y;
+    casas[i * 4 + 2] = casa.z;
+    casas[i * 4 + 3] = casa.parte;
+    tons[i] = casa.tom;
+    sortes[i] = Math.random();
+  }
+
+  nuvem.totalDePontos = total;
+  enviarLista(nuvem.gl, "aGrade", grade, 2);
+  enviarLista(nuvem.gl, "aNotebook", casas, 4);
+  enviarLista(nuvem.gl, "aTom", tons, 1);
+  enviarLista(nuvem.gl, "aSorte", sortes, 1);
 }
 
 // ======== CAMINHO DA ROLAGEM ========
@@ -493,8 +826,8 @@ function montarCaminho() {
 
   const caminho = [
     { rolagem: comecou, parada: PARADA_FOTO },
-    { rolagem: topoDoPalco - altura * 0.2, parada: PARADA_PESSOA },
-    { rolagem: fimDoPalco - altura * 0.9, parada: PARADA_PESSOA }
+    { rolagem: topoDoPalco - altura * 0.2, parada: PARADA_NOTEBOOK },
+    { rolagem: fimDoPalco - altura * 0.9, parada: PARADA_NOTEBOOK }
   ];
 
   // Cada tela fica pronta um pouco antes e um pouco depois do meio da janela
@@ -542,46 +875,75 @@ function moverNuvem(agora, segundos) {
   }
 }
 
-// ======== PESSOA EM 3D ========
+// ======== MOVIMENTO DO NOTEBOOK ========
 
-// Diz o centro e o tamanho da pessoa: começa em cima da foto e cresce até o meio do palco
-function medirPessoa() {
+// Diz o centro e a largura da foto do topo
+function medirFoto() {
   const foto = nuvem.retrato.getBoundingClientRect();
-  const palco = nuvem.palco.getBoundingClientRect();
-  const crescer = suavizar(limitar((nuvem.parada - 0.08) / 0.92, 0, 1));
-
-  const tamanho = Math.min(palco.width * 1.2, nuvem.altura * 1.1);
-  const centroX = palco.left + palco.width / 2;
-  const centroY = nuvem.altura * 0.5;
-
-  // A foto do site corta a imagem quadrada num círculo do mesmo tamanho, então os lugares batem
-  return [
-    misturar(foto.left + foto.width / 2, centroX, crescer),
-    misturar(foto.top + foto.height / 2, centroY, crescer),
-    misturar(foto.width, tamanho, crescer)
-  ];
+  return [foto.left + foto.width / 2, foto.top + foto.height / 2, foto.width];
 }
 
-// A pessoa vira conforme a rolagem e acompanha um pouco o mouse
-function girarPessoa(agora, segundos) {
+// Diz o centro e a largura do notebook, que fica no meio do palco.
+// Fechado ele é mais baixo, então começa um pouco pra cima e desce enquanto a tampa sobe
+function medirNotebook() {
   const palco = nuvem.palco.getBoundingClientRect();
-  const crescer = limitar(nuvem.parada, 0, 1);
-  const passou = limitar((nuvem.altura - palco.top) / palco.height, 0, 1);
+  const largura = Math.min(palco.width * 0.8, nuvem.altura * 0.95);
+  const falta = 1 - andarDevagar(nuvem.abertura, 0.06, 0.66);
+  return [palco.left + palco.width / 2, nuvem.altura * 0.52 - largura * 0.22 * falta, largura];
+}
 
-  const giroDaRolagem = (passou - 0.5) * 1.1 * crescer;
-  const balanco = Math.sin(agora / 1900) * 0.05 * crescer;
-  const forcaDoMouse = Math.max(crescer * 0.22, nuvem.viradaDoMouse * 0.5);
+// Abre e gira o notebook conforme a rolagem. No fim ele fica de frente, com a tela virada pra quem olha
+function moverNotebook(agora, segundos) {
+  const palco = nuvem.palco.getBoundingClientRect();
+  const comeco = nuvem.altura * 0.5;
+  const fim = nuvem.altura * 0.95 - palco.height;
+  const passou = limitar((comeco - palco.top) / (comeco - fim), 0, 1);
 
-  const alvoX = giroDaRolagem + balanco + nuvem.mouseX * forcaDoMouse;
-  const alvoY = nuvem.mouseY * forcaDoMouse * -0.6;
-  const passo = 1 - Math.exp(-segundos * 8);
+  const passo = 1 - Math.exp(-segundos * 7);
+  nuvem.abertura += (passou - nuvem.abertura) * passo;
+
+  // O mouse mexe um pouco o notebook, menos quando ele já está indo embora
+  const forcaDoMouse = 1 - limitar((nuvem.parada - PARADA_NOTEBOOK) * 4, 0, 1);
+  const balanco = Math.sin(agora / 1900) * 0.03;
+  const girando = andarDevagar(nuvem.abertura, 0, 0.72);
+  const inclinacao = misturar(0.95, 0.2, girando);
+
+  const alvoX = misturar(-0.5, 0, girando) + (nuvem.mouseX * 0.14 + balanco) * forcaDoMouse;
+  const alvoY = inclinacao + nuvem.mouseY * 0.06 * forcaDoMouse;
   nuvem.giroX += (alvoX - nuvem.giroX) * passo;
   nuvem.giroY += (alvoY - nuvem.giroY) * passo;
+
+  // Aberta, a tampa passa um pouco dos 90 graus pra compensar a inclinação da câmera
+  nuvem.tampa = misturar(0.07, Math.PI / 2 + inclinacao, andarDevagar(nuvem.abertura, 0.06, 0.66));
+  nuvem.ligado = andarDevagar(nuvem.abertura, 0.3, 0.55);
+}
+
+// Toca o vídeo do primeiro projeto enquanto ele aparece na tela do notebook
+function tocarVideoDoNotebook(agora) {
+  const video = nuvem.telas[0].video;
+  const aparecendo = nuvem.ligado > 0 && nuvem.parada > 0.5 && nuvem.parada < PRIMEIRA_TELA;
+
+  if (aparecendo === false || video.paused === false || video.dataset.pausadoPelaPessoa === "sim") {
+    return;
+  }
+  // Se o navegador não deixou tocar, espera um pouco antes de tentar de novo
+  if (agora - nuvem.ultimaTentativaDoVideo > 1500) {
+    nuvem.ultimaTentativaDoVideo = agora;
+    tocarVideo(video);
+  }
+}
+
+// Pausa o vídeo quando a pessoa volta pro começo da página
+function pausarVideoDoNotebook() {
+  const video = nuvem.telas[0].video;
+  if (nuvem.parada === PARADA_FOTO && video.paused === false) {
+    video.pause();
+  }
 }
 
 // ======== DESVIO DOS TEXTOS ========
 
-// Guarda os textos que a nuvem não pode cobrir. Os do topo somem quando a foto cresce
+// Guarda os textos que a nuvem não pode cobrir. Os do topo somem quando a foto vira o notebook
 function escolherTextos() {
   document.querySelectorAll(
     ".menu, .hero-texto, .faixa-grupo, #projetos > .secao-titulo, .projetos-intro, .destaque-info"
@@ -593,7 +955,7 @@ function escolherTextos() {
   });
 }
 
-// O texto do topo vai sumindo enquanto a foto cresce: 1 com a foto no lugar, 0 com a pessoa quase inteira
+// O texto do topo vai sumindo enquanto a foto se desmancha: 1 com a foto no lugar, 0 com o notebook quase pronto
 function forcaDoTopo() {
   return 1 - suavizar(limitar((nuvem.parada - 0.12) / 0.36, 0, 1));
 }
@@ -647,29 +1009,39 @@ function usarImagem(espaco, imagem, nome) {
   gl.uniform1i(nuvem.lugares[nome], espaco);
 }
 
+// Diz o que a nuvem forma em cada parada. Ex.: 0 é a foto, 1 é o notebook e 2 é a primeira tela
+function pegarForma(parada) {
+  if (parada === PARADA_FOTO) {
+    return FORMA_FOTO;
+  }
+  if (parada === PARADA_NOTEBOOK) {
+    return FORMA_NOTEBOOK;
+  }
+  if (parada < PRIMEIRA_TELA + nuvem.telas.length) {
+    return FORMA_TELA;
+  }
+  return FORMA_LONGE;
+}
+
+// Pega a tela de uma parada. O notebook usa a do primeiro projeto
+function pegarTela(parada) {
+  return nuvem.telas[limitar(parada - PRIMEIRA_TELA, 0, nuvem.telas.length - 1)];
+}
+
 // Conta pra placa de vídeo onde a nuvem está e manda desenhar
 function desenharNuvem(agora) {
   const gl = nuvem.gl;
   const lugares = nuvem.lugares;
-  const pessoa = medirPessoa();
-  const ultimaTela = nuvem.telas.length - 1;
 
-  // De onde os pontos saem e pra onde vão. Antes da parada 1 eles ficam só na pessoa
+  // De onde os pontos saem e pra onde vão
   const inicio = Math.floor(nuvem.parada);
-  const saiDaPessoa = inicio <= PARADA_PESSOA;
-  const telaDe = nuvem.telas[limitar(inicio - PRIMEIRA_TELA, 0, ultimaTela)];
-  const telaPara = nuvem.telas[limitar(inicio + 1 - PRIMEIRA_TELA, 0, ultimaTela)];
-  const vaiEmbora = inicio + 1 - PRIMEIRA_TELA > ultimaTela;
-  let voo = nuvem.parada - inicio;
-  if (inicio < PARADA_PESSOA) {
-    voo = 0;
-  }
+  const voo = nuvem.parada - inicio;
+  const telaDe = pegarTela(inicio);
+  const telaPara = pegarTela(inicio + 1);
 
   gl.activeTexture(gl.TEXTURE1);
-  if (saiDaPessoa === false) {
-    atualizarCoresDaTela(telaDe);
-  }
-  if (voo > 0) {
+  atualizarCoresDaTela(telaDe);
+  if (voo > 0 && telaPara !== telaDe) {
     atualizarCoresDaTela(telaPara);
   }
 
@@ -677,22 +1049,21 @@ function desenharNuvem(agora) {
   usarImagem(1, telaDe.imagem, "uImagemDe");
   usarImagem(2, telaPara.imagem, "uImagemPara");
 
-  // Distância média entre dois pontos da pessoa
-  const espaco = Math.sqrt(nuvem.areaDaPessoa / nuvem.totalDePontos) * pessoa[2];
-
   gl.uniform2f(lugares.uJanela, nuvem.largura, nuvem.altura);
   gl.uniform1f(lugares.uNitidez, nuvem.nitidez);
   gl.uniform1f(lugares.uTempo, (agora / 1000) % 1000);
   gl.uniform1f(lugares.uVoo, voo);
-  gl.uniform1f(lugares.uSaiDaPessoa, Number(saiDaPessoa));
-  gl.uniform1f(lugares.uVaiEmbora, Number(vaiEmbora));
-  gl.uniform3fv(lugares.uPessoa, pessoa);
+  gl.uniform1f(lugares.uFormaDe, pegarForma(inicio));
+  gl.uniform1f(lugares.uFormaPara, pegarForma(inicio + 1));
+  gl.uniform3fv(lugares.uFotoNaJanela, medirFoto());
+  gl.uniform3fv(lugares.uNotebook, medirNotebook());
   gl.uniform2f(lugares.uGiro, nuvem.giroX, nuvem.giroY);
+  gl.uniform1f(lugares.uTampa, nuvem.tampa);
+  gl.uniform1f(lugares.uLigado, nuvem.ligado);
   gl.uniform4fv(lugares.uTelaDe, medirTela(telaDe));
   gl.uniform4fv(lugares.uTelaPara, medirTela(telaPara));
-  gl.uniform1f(lugares.uColunas, nuvem.grade.colunas);
-  gl.uniform1f(lugares.uSomeNoMeio, Number(telaPequena()));
-  gl.uniform1f(lugares.uPontoDaPessoa, espaco * 1.3);
+  gl.uniform2f(lugares.uGrade, nuvem.grade.colunas, nuvem.grade.linhas);
+  gl.uniform1f(lugares.uSomeNoMeio, Number(telaPequena() === true && inicio >= PARADA_NOTEBOOK));
   enviarTextos();
   gl.uniform1f(lugares.uForca, nuvem.forca);
 
@@ -710,10 +1081,7 @@ function atualizarTelasProntas() {
 
 // Diz se a nuvem está parada em cima de algo que já existe na página (a foto ou um vídeo) ou já foi embora
 function nuvemDescansando() {
-  if (nuvem.parada === PARADA_FOTO) {
-    return nuvem.viradaDoMouse === 0;
-  }
-  return nuvem.parada >= PRIMEIRA_TELA && nuvem.parada === Math.round(nuvem.parada);
+  return nuvem.parada !== PARADA_NOTEBOOK && nuvem.parada === Math.round(nuvem.parada);
 }
 
 // Faz um quadro da animação. Quando a nuvem descansa, para de desenhar pra não gastar bateria
@@ -722,12 +1090,13 @@ function animarNuvem(agora) {
   nuvem.ultimoQuadro = agora;
 
   moverNuvem(agora, segundos);
-  moverViradaDoMouse(segundos);
-  girarPessoa(agora, segundos);
+  moverNotebook(agora, segundos);
+  tocarVideoDoNotebook(agora);
+  pausarVideoDoNotebook();
   atualizarTelasProntas();
 
   const descansando = nuvemDescansando();
-  nuvem.retrato.classList.toggle("na-nuvem", nuvem.parada > 0 || nuvem.viradaDoMouse > 0);
+  nuvem.retrato.classList.toggle("na-nuvem", nuvem.parada > 0);
   nuvem.moldura.style.setProperty("--forca-do-topo", forcaDoTopo());
 
   // Os pontos aparecem na hora, mas somem aos poucos por cima do vídeo
@@ -754,52 +1123,6 @@ function ligarNuvem() {
   nuvem.desenhando = true;
   nuvem.ultimoQuadro = performance.now();
   requestAnimationFrame(animarNuvem);
-}
-
-// ======== MOUSE NA FOTO DO TOPO ========
-
-// Vai de 0 a 1 enquanto o mouse está na foto, e volta quando ele sai
-function moverViradaDoMouse(segundos) {
-  const mexer = nuvem.mouseNaFoto === true && nuvem.retrato.classList.contains("pronto") === true;
-
-  if (mexer === true) {
-    nuvem.viradaDoMouse = Math.min(1, nuvem.viradaDoMouse + segundos * 5);
-    return;
-  }
-  // Antes de devolver a foto, espera a pessoa voltar a olhar pra frente
-  if (Math.abs(nuvem.giroX) > 0.01 && nuvem.viradaDoMouse > 0.02) {
-    nuvem.viradaDoMouse = nuvem.viradaDoMouse * (1 - segundos * 6);
-    return;
-  }
-  nuvem.viradaDoMouse = 0;
-}
-
-// Com o mouse em cima, a foto vira 3D e olha pra ele
-function adicionarEventosDoMouseNaNuvem() {
-  if (temMouse() === false) {
-    return;
-  }
-
-  document.addEventListener("mousemove", function (evento) {
-    nuvem.mouseX = (evento.clientX / nuvem.largura - 0.5) * 2;
-    nuvem.mouseY = (evento.clientY / nuvem.altura - 0.5) * 2;
-
-    // Em cima da foto, conta a partir do centro dela
-    if (nuvem.mouseNaFoto === true) {
-      const foto = nuvem.retrato.getBoundingClientRect();
-      nuvem.mouseX = ((evento.clientX - foto.left) / foto.width - 0.5) * 2;
-      nuvem.mouseY = ((evento.clientY - foto.top) / foto.height - 0.5) * 2;
-    }
-  });
-
-  nuvem.retrato.addEventListener("mouseenter", function () {
-    nuvem.mouseNaFoto = true;
-    ligarNuvem();
-  });
-
-  nuvem.retrato.addEventListener("mouseleave", function () {
-    nuvem.mouseNaFoto = false;
-  });
 }
 
 // ======== COMEÇO ========
@@ -830,6 +1153,13 @@ function adicionarEventosDaNuvem() {
     ajustarTamanho();
     ligarNuvem();
   });
+
+  if (temMouse() === true) {
+    document.addEventListener("mousemove", function (evento) {
+      nuvem.mouseX = (evento.clientX / nuvem.largura - 0.5) * 2;
+      nuvem.mouseY = (evento.clientY / nuvem.altura - 0.5) * 2;
+    });
+  }
 
   // Acontece quando o aparelho fica sem memória de vídeo
   nuvem.canvas.addEventListener("webglcontextlost", desligarNuvem);
@@ -862,10 +1192,8 @@ async function montarNuvem() {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-    const imagemDaFoto = await carregarImagem(foto.src);
-    const imagemDaProfundidade = await carregarImagem(foto.src.replace("pablo.jpg", "pablo-profundidade.png"));
-    nuvem.imagemDaFoto = criarImagem(gl, imagemDaFoto);
-    criarPontosDaNuvem(lerProfundidade(imagemDaProfundidade));
+    nuvem.imagemDaFoto = criarImagem(gl, await carregarImagem(foto.src));
+    criarPontosDaNuvem();
     criarTelas();
     escolherTextos();
   } catch (error) {
@@ -877,7 +1205,6 @@ async function montarNuvem() {
   document.documentElement.classList.add("com-nuvem");
   ajustarTamanho();
   adicionarEventosDaNuvem();
-  adicionarEventosDoMouseNaNuvem();
 
   // Quem abre a página já no meio dela vê tudo no lugar, sem voo
   nuvem.parada = Math.round(calcularParada(montarCaminho()));

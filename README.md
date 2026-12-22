@@ -23,16 +23,12 @@ A versão em inglês fica em `en/index.html`. Mudou um texto no `index.html`, mu
 
 ## Nuvem de pontos em 3D
 
-O `nuvem.js` faz a foto do topo virar pontos em 3D, que voam e formam a tela de cada projeto com as cores do vídeo rodando.
+O `nuvem.js` desmancha a foto do topo em pontos, que montam um notebook em 3D. Ele abre com a rolagem, com o vídeo do primeiro projeto rodando na tela, e depois os pontos formam a tela de cada projeto, até o simulador.
 Quem desenha é a placa de vídeo (WebGL), sem biblioteca. Sem WebGL, ou pra quem pediu menos animação, o site aparece normal, sem a nuvem.
 
-O volume da foto vem da `pablo-profundidade.png` (quanto mais claro, mais perto). Se a `pablo.jpg` mudar, gere de novo.
-Os modelos que precisa baixar antes estão explicados no começo do arquivo:
-
-```
-pip install onnxruntime opencv-python-headless numpy
-python ferramentas/gerar_profundidade.py pasta-dos-modelos
-```
+- As medidas do notebook ficam no `NOTEBOOK`, no começo do arquivo, e o adesivo da tampa vem do `RETRATO_CHIQUINHO`.
+- O espaço vazio onde ele abre é o `.palco` do `style.css`. Mais alto, ele abre mais devagar.
+- Projeto novo com vídeo entra na sequência sozinho, é só usar a classe `destaque-midia`.
 
 ## Cobra do Hiss Havoc
 

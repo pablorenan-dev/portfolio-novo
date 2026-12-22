@@ -7,6 +7,18 @@ const ESTADO_FINAL = "q3";
 const TEMPO_ENTRE_LETRAS = 800;
 const TAMANHO_MAXIMO = 12;
 
+// Sentenças que o simulador roda sozinho, uma depois da outra, que nem um vídeo
+const SENTENCAS_DA_DEMONSTRACAO = ["babb", "aabb", "abba"];
+const TEMPO_ENTRE_SENTENCAS = 2400;
+
+// "ligada" é o botão Tocar/Pausar e "naTela" é se o simulador está no meio da janela
+const demonstracao = {
+  ligada: true,
+  naTela: false,
+  rodando: false,
+  proxima: 0
+};
+
 // Cada transição: saindo de um estado, lendo uma letra, vai pra outro estado.
 // "seta" é o id do desenho dela no SVG.
 // Lendo "a" no q0 existem dois caminhos (q0 e q1): é isso que faz ele ser não determinístico
@@ -172,6 +184,11 @@ function adicionarEventosDoFormulario() {
   const formulario = document.querySelector("#sim-formulario");
   const input = document.querySelector("#sim-sentenca");
 
+  // A pessoa vai escrever a dela, então a demonstração para
+  input.addEventListener("focus", function () {
+    mudarDemonstracao(false);
+  });
+
   // Enquanto digita, tira o que não for "a" ou "b"
   input.addEventListener("input", function () {
     input.value = limparSentenca(input.value);
@@ -179,6 +196,7 @@ function adicionarEventosDoFormulario() {
 
   formulario.addEventListener("submit", function (evento) {
     evento.preventDefault();
+    mudarDemonstracao(false);
     const sentenca = limparSentenca(input.value);
 
     if (sentenca === "") {
@@ -200,39 +218,80 @@ function adicionarEventosDosExemplos() {
 
   document.querySelectorAll(".sim-exemplo").forEach(function (botao) {
     botao.addEventListener("click", function () {
+      mudarDemonstracao(false);
       input.value = botao.dataset.sentenca;
       executarSentenca(botao.dataset.sentenca);
     });
   });
 }
 
-// Quando o simulador aparece na tela pela primeira vez, ele roda o exemplo sozinho
-function adicionarEventoDaPrimeiraExecucao() {
-  const simulador = document.querySelector("#simulador");
-  const querMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// ======== DEMONSTRAÇÃO ========
 
-  if (querMenosAnimacao === true) {
+// Roda as sentenças de exemplo em sequência, enquanto estiver ligada e na tela
+async function rodarDemonstracao() {
+  if (demonstracao.rodando === true) {
     return;
   }
+  demonstracao.rodando = true;
+
+  while (demonstracao.ligada === true && demonstracao.naTela === true) {
+    const sentenca = SENTENCAS_DA_DEMONSTRACAO[demonstracao.proxima];
+    demonstracao.proxima = (demonstracao.proxima + 1) % SENTENCAS_DA_DEMONSTRACAO.length;
+
+    document.querySelector("#sim-sentenca").value = sentenca;
+    await executarSentenca(sentenca);
+    await esperar(TEMPO_ENTRE_SENTENCAS);
+  }
+
+  demonstracao.rodando = false;
+}
+
+// Liga ou desliga a demonstração e deixa o botão igual ao estado dela
+function mudarDemonstracao(ligada) {
+  const botao = document.querySelector("#sim-pausa");
+  const resultado = document.querySelector("#sim-resultado");
+  demonstracao.ligada = ligada;
+
+  if (ligada === true) {
+    botao.textContent = pegarTexto("pausar");
+    // Rodando sozinho, o leitor de tela não fica falando o resultado toda hora
+    resultado.setAttribute("aria-live", "off");
+    rodarDemonstracao();
+  } else {
+    botao.textContent = pegarTexto("tocar");
+    resultado.setAttribute("aria-live", "polite");
+    // Muda o número pra execução atual parar onde está
+    numeroDaExecucao = numeroDaExecucao + 1;
+  }
+}
+
+function adicionarEventoDoBotaoDaDemonstracao() {
+  document.querySelector("#sim-pausa").addEventListener("click", function () {
+    mudarDemonstracao(demonstracao.ligada === false);
+  });
+}
+
+// A demonstração só anda com o simulador no meio da janela, igual aos vídeos dos projetos
+function observarSimulador() {
   if ("IntersectionObserver" in window === false) {
+    demonstracao.naTela = true;
+    rodarDemonstracao();
     return;
   }
 
   const observador = new IntersectionObserver(function (entradas) {
     entradas.forEach(function (entrada) {
-      if (entrada.isIntersecting === false) {
-        return;
-      }
-      observador.disconnect();
+      demonstracao.naTela = entrada.isIntersecting;
 
-      // Se a pessoa já mexeu, não atrapalha
-      if (numeroDaExecucao === 0) {
-        executarSentenca(document.querySelector("#sim-sentenca").value);
+      if (demonstracao.naTela === true) {
+        rodarDemonstracao();
+      } else if (demonstracao.ligada === true) {
+        numeroDaExecucao = numeroDaExecucao + 1;
       }
     });
-  }, { threshold: 0.6 });
+  }, { rootMargin: "-50% 0px -50% 0px" });
 
-  observador.observe(simulador);
+  observador.observe(document.querySelector("#afnd"));
 }
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -240,5 +299,10 @@ document.addEventListener("DOMContentLoaded", function () {
   acenderDesenho([ESTADO_INICIAL], []);
   adicionarEventosDoFormulario();
   adicionarEventosDosExemplos();
-  adicionarEventoDaPrimeiraExecucao();
+  adicionarEventoDoBotaoDaDemonstracao();
+
+  // Quem pediu menos animação vê o simulador parado, e ele só roda se clicar
+  const querMenosAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  mudarDemonstracao(querMenosAnimacao === false);
+  observarSimulador();
 });

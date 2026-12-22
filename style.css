@@ -603,10 +603,10 @@ main {
 
 .com-nuvem .palco {
   display: block;
-  height: 130vh;
+  height: 170vh;
 }
 
-/* Quando a foto cresce, o resto da primeira tela dá lugar pra ela */
+/* Quando a foto se desmancha, o resto da primeira tela dá lugar pro notebook */
 .com-nuvem .hero-texto,
 .com-nuvem .faixa {
   opacity: var(--forca-do-topo, 1);
@@ -621,7 +621,8 @@ main {
 }
 
 /* Enquanto os pontos não chegam, a tela do projeto é uma grade apagada, igual a do topo */
-.com-nuvem .destaques .destaque .destaque-midia {
+.com-nuvem .destaques .destaque .destaque-midia,
+.com-nuvem .destaques .destaque .simulador {
   opacity: 1;
   filter: none;
   background-color: transparent;
@@ -630,14 +631,21 @@ main {
   background-position: center;
 }
 
-.com-nuvem .destaque-midia > * {
+.com-nuvem .destaque-midia > *,
+.com-nuvem .simulador > * {
   opacity: 0;
 }
 
-/* Com a tela formada, o vídeo de verdade aparece por baixo dos pontos */
-.com-nuvem .destaque-midia.tela-pronta > *,
-.com-nuvem .destaque-midia:focus-within > * {
+/* Com a tela formada, o vídeo ou o simulador de verdade aparece por baixo dos pontos */
+.com-nuvem .tela-pronta > *,
+.com-nuvem .destaque-midia:focus-within > *,
+.com-nuvem .simulador:focus-within > * {
   opacity: 1;
+}
+
+.com-nuvem .destaques .destaque .simulador.tela-pronta,
+.com-nuvem .destaques .destaque .simulador:focus-within {
+  background: var(--superficie);
 }
 
 .com-nuvem .destaque-midia.tela-pronta .destaque-pausa {
@@ -713,10 +721,19 @@ main {
 
 /* ======== MINI SIMULADOR DE AFND ======== */
 .simulador {
+  position: relative;
   border: 1px solid var(--linha);
   border-radius: var(--raio-grande);
   background-color: var(--superficie);
   padding: 36px 32px;
+}
+
+/* No canto de cima, onde o desenho do autômato não chega */
+.sim-pausa {
+  left: auto;
+  right: 16px;
+  top: 16px;
+  bottom: auto;
 }
 
 .sim-desenho {
@@ -1380,6 +1397,13 @@ main {
     min-width: 70px;
     padding: 5px 10px;
     font-size: 0.75rem;
+  }
+
+  .sim-pausa {
+    left: auto;
+    right: 8px;
+    top: 8px;
+    bottom: auto;
   }
 
   .projeto {
