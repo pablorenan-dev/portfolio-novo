@@ -40,24 +40,38 @@
 </head>
 <body>
 
-  <!-- ======== PRIMEIRA TELA (igual ao rascunho: barra, foto + texto, faixa) ======== -->
-  <div class="moldura">
+  <!-- ======== MENU: no PC fica na lateral, no celular vira uma barra no topo ======== -->
+  <header class="menu">
+    <a class="menu-nome" href="#inicio">pablo nichterwistz</a>
+    <!-- O menu.js marca a parte da página que está na tela -->
+    <nav class="menu-links" aria-label="Page sections">
+      <span class="menu-marca" aria-hidden="true"></span>
+      <a class="menu-inicio" href="#inicio">Home</a>
+      <a href="#projetos">Projects</a>
+      <div class="menu-projetos">
+        <a href="#ugd">UGD</a>
+        <a href="#hiss-havoc">Hiss Havoc</a>
+        <a href="#arvore-3d">3D Tree</a>
+        <a href="#afnd">NFA Simulator</a>
+        <a href="#outros-projetos">Other projects</a>
+      </div>
+      <a href="#sobre">About</a>
+      <a href="#contato">Contact</a>
+    </nav>
+    <!-- Os pontos daqui formam um desenho da parte que está na tela (menu.js) -->
+    <canvas class="menu-desenho" aria-hidden="true"></canvas>
+    <a class="menu-curriculo" href="../resume-pablo-nichterwistz.pdf" target="_blank" rel="noopener noreferrer" aria-label="Résumé (PDF)"><span class="menu-curto">CV</span><span class="menu-longo">Résumé (PDF)</span></a>
+    <a class="menu-idioma" href="../" lang="pt-BR" hreflang="pt-BR" aria-label="Versão em português"><span class="menu-curto">PT</span><span class="menu-longo">Português</span></a>
+  </header>
+
+  <!-- ======== PRIMEIRA TELA ======== -->
+  <div class="moldura" id="inicio">
 
     <!-- Fundo de pontos: uma camada apagada e outra acesa que só aparece perto do mouse -->
     <div class="fundo-pontos" aria-hidden="true"></div>
     <div class="fundo-luz" aria-hidden="true"></div>
 
-    <header class="topo">
-      <a class="topo-nome" href="#inicio">pablo nichterwistz</a>
-      <nav class="topo-links">
-        <a href="#projetos">Projects</a>
-        <a href="#sobre">About</a>
-        <a href="#contato">Contact</a>
-        <a href="../" lang="pt-BR" hreflang="pt-BR" aria-label="Versão em português">PT</a>
-      </nav>
-    </header>
-
-    <section class="hero" id="inicio">
+    <section class="hero">
       <!-- O pontos.js desenha a foto com pontos no canvas e depois mostra a foto real -->
       <div class="retrato">
         <img class="hero-foto" src="../pablo.jpg" alt="Photo of Pablo Renan" width="800" height="800">
@@ -106,7 +120,7 @@
       <!-- Destaques: vídeo gravado do próprio projeto. O script.js toca quando aparece na tela -->
       <div class="destaques">
 
-        <article class="destaque">
+        <article class="destaque" id="ugd">
           <div class="destaque-info">
             <div class="destaque-texto">
               <h3>UGD · Tasks with Chiquinho</h3>
@@ -133,7 +147,7 @@
           </div>
         </article>
 
-        <article class="destaque">
+        <article class="destaque" id="hiss-havoc">
           <div class="destaque-info">
             <div class="destaque-texto">
               <h3>Hiss Havoc</h3>
@@ -162,7 +176,7 @@
           </div>
         </article>
 
-        <article class="destaque">
+        <article class="destaque" id="arvore-3d">
           <div class="destaque-info">
             <div class="destaque-texto">
               <h3>3D Tree</h3>
@@ -190,7 +204,7 @@
         </article>
 
         <!-- Mini simulador: roda de verdade, o código está no simulador.js -->
-        <article class="destaque">
+        <article class="destaque" id="afnd">
           <div class="destaque-info">
             <div class="destaque-texto">
               <h3>NFA Simulator</h3>
@@ -272,7 +286,7 @@
       </div>
 
       <!-- Os outros projetos, em lista compacta -->
-      <h3 class="secao-titulo">Other projects</h3>
+      <h3 class="secao-titulo" id="outros-projetos">Other projects</h3>
       <ol class="projetos">
 
         <li class="projeto">
@@ -359,6 +373,7 @@
     <section class="secao contato" id="contato">
       <h2 class="secao-titulo">Contact</h2>
       <p class="contato-texto">Want to talk about a job or a project? Send me an <span class="sem-quebra">email.</span></p>
+      <p class="contato-curriculo">Or have a look at my <a href="../resume-pablo-nichterwistz.pdf" target="_blank" rel="noopener noreferrer">résumé in PDF</a>.</p>
       <!-- Quando o mouse chega perto dos links, as setas se desenham e apontam pra eles -->
       <ul class="contato-lista">
         <li class="contato-item contato-email">
@@ -405,6 +420,7 @@
   <script src="../retratos.js"></script>
   <script src="../pontos.js"></script>
   <script src="../cobra.js"></script>
+  <script src="../menu.js"></script>
 
 </body>
 </html>

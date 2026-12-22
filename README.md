@@ -24,3 +24,11 @@ A versão em inglês fica em `en/index.html`. Mudou um texto no `index.html`, mu
 ## Cobra do Hiss Havoc
 
 A `projetos/cobra.png` foi desenhada com o código do próprio jogo. O `cobra.js` escolhe qual quadro mostrar.
+
+## Menu
+
+No PC o menu fica na lateral e no celular vira uma barra no topo (é o mesmo HTML, quem muda é o `style.css`). O `menu.js` marca a parte da página que está na tela e troca o desenho de pontos. Entrou uma parte nova no menu? Coloque o `id` dela em `DESENHOS_DO_MENU`.
+
+## Currículo
+
+Os PDFs `curriculo-pablo-nichterwistz.pdf` e `resume-pablo-nichterwistz.pdf` (inglês) saem do Canva, dos designs `Pablo-Curriculo-Site` e `Pablo-Curriculo-Site-EN`. Pra atualizar, exporte de novo e troque o arquivo com o mesmo nome. Eles são públicos: não coloque telefone, endereço nem data de nascimento.
