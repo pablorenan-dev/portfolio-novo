@@ -147,8 +147,9 @@ function criarDestinos(retrato, colunas) {
 function voarPara(destinos, tempo, maiorEspera) {
   topo.pontos.forEach(function (ponto, posicao) {
     // Os desenhos têm quantidades diferentes de pontos.
-    // Quando sobra ponto, dois ou mais vão pro mesmo lugar
-    const destino = destinos[Math.floor((posicao / topo.pontos.length) * destinos.length)];
+    // Quando sobra ponto, dois ou mais vão pro mesmo lugar.
+    // Multiplica antes de dividir: ao contrário, o arredondamento deixava buracos na foto
+    const destino = destinos[Math.floor((posicao * destinos.length) / topo.pontos.length)];
 
     ponto.inicioX = ponto.x;
     ponto.inicioY = ponto.y;
@@ -175,12 +176,6 @@ function desenharTopo(tempo) {
   const pincel = topo.medidas.pincel;
   pincel.clearRect(0, 0, topo.medidas.largura, topo.medidas.altura);
   pincel.fillStyle = COR_DO_PONTO;
-  pincel.globalAlpha = 1;
-
-  // Na abertura do site os pontos aparecem aos poucos
-  if (topo.abertura === true) {
-    pincel.globalAlpha = Math.min(tempo / 300, 1);
-  }
 
   pincel.beginPath();
   topo.pontos.forEach(function (ponto) {
@@ -325,6 +320,211 @@ function prepararTopo() {
   });
 }
 
+// ======== ABERTURA DO SITE ========
+
+// Os pontos entram por fora da janela e voam até a foto.
+// O canvas da foto é pequeno e cortaria eles num quadrado,
+// então a abertura usa outro, que cobre a janela toda e some no final
+
+const TEMPO_DA_ABERTURA = 1600;
+const MAIOR_ESPERA_DA_ABERTURA = 500;
+// A quantos pixels de um texto o ponto começa a diminuir, até sumir em cima dele
+const FOLGA_DO_TEXTO = 24;
+
+const aberturaDoSite = {
+  canvas: null,
+  medidas: null,
+  textos: [],
+  comeco: null
+};
+
+// Diz onde está o meio da foto, contando a partir do canto da janela
+function acharMeioDaFoto() {
+  const foto = topo.retrato.getBoundingClientRect();
+  return { x: foto.left + foto.width / 2, y: foto.top + foto.height / 2 };
+}
+
+// Mede quanto um ponto precisa andar, do meio da foto pra fora, até sair da janela
+function medirDistanciaAteSair(meio, angulo) {
+  const direcaoX = Math.cos(angulo);
+  const direcaoY = Math.sin(angulo);
+  let ateOLado = meio.x / Math.abs(direcaoX);
+  let ateEmCimaOuEmbaixo = meio.y / Math.abs(direcaoY);
+
+  if (direcaoX > 0) {
+    ateOLado = (window.innerWidth - meio.x) / direcaoX;
+  }
+  if (direcaoY > 0) {
+    ateEmCimaOuEmbaixo = (window.innerHeight - meio.y) / direcaoY;
+  }
+  return Math.min(ateOLado, ateEmCimaOuEmbaixo);
+}
+
+// Diz onde o ponto está numa parte do caminho (0 é lá fora e 1 é na foto).
+// A resposta conta a partir do meio da foto
+function acharLugarNoCaminho(ponto, caminho) {
+  // O desvio pro lado deixa o caminho curvo, como se os pontos fossem puxados pela foto
+  const desvio = Math.sin(caminho * Math.PI) * ponto.distancia * 0.16;
+  const inicioX = Math.cos(ponto.angulo) * ponto.distancia;
+  const inicioY = Math.sin(ponto.angulo) * ponto.distancia;
+
+  return {
+    x: inicioX + (ponto.fimX - inicioX) * caminho - Math.sin(ponto.angulo) * desvio,
+    y: inicioY + (ponto.fimY - inicioY) * caminho + Math.cos(ponto.angulo) * desvio
+  };
+}
+
+// Diz se um ponto passaria por cima do texto do topo no caminho até a foto
+function passaPeloTexto(ponto, meio, texto) {
+  for (let caminho = 0; caminho < 1; caminho += 0.04) {
+    const lugar = acharLugarNoCaminho(ponto, caminho);
+    const x = meio.x + lugar.x;
+    const y = meio.y + lugar.y;
+
+    if (x > texto.left && x < texto.right && y > texto.top && y < texto.bottom) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Escolhe de que lado de fora da janela cada ponto vem
+function espalharPontosForaDaJanela() {
+  const meio = acharMeioDaFoto();
+  // Uns saem de bem mais longe que outros. Se saíssem todos da beirada,
+  // daria pra ver o formato da janela encolhendo em volta da foto
+  const maiorSobra = Math.max(window.innerWidth, window.innerHeight) * 0.7;
+  const texto = document.querySelector(".hero-texto").getBoundingClientRect();
+  const meioNoCanvasX = topo.area.x + topo.area.largura / 2;
+  const meioNoCanvasY = topo.area.y + topo.area.altura / 2;
+
+  topo.pontos.forEach(function (ponto, posicao) {
+    const destino = topo.destinosDaFoto[posicao];
+
+    ponto.fimX = destino.casaX - meioNoCanvasX;
+    ponto.fimY = destino.casaY - meioNoCanvasY;
+    ponto.fimRaio = destino.raio;
+    ponto.espera = Math.random() * MAIOR_ESPERA_DA_ABERTURA;
+
+    // Sorteia um lado que não passe pelo texto. Depois de 20 tentativas fica com o último
+    let tentativas = 0;
+    do {
+      ponto.angulo = Math.random() * Math.PI * 2;
+      ponto.distancia = medirDistanciaAteSair(meio, ponto.angulo) + 20 + Math.random() * maiorSobra;
+      tentativas++;
+    } while (tentativas < 20 && passaPeloTexto(ponto, meio, texto) === true);
+  });
+}
+
+// Mede só o espaço das letras. A caixa do elemento às vezes ocupa a linha inteira,
+// e os pontos sumiriam numa faixa reta sem motivo
+function medirLugarDasLetras(elemento) {
+  const selecao = document.createRange();
+  selecao.selectNodeContents(elemento);
+  return selecao.getBoundingClientRect();
+}
+
+// Devolve de 0 a 1 o tamanho do ponto: 0 em cima de um texto e 1 longe de todos
+function calcularTamanhoPertoDosTextos(x, y, lugaresDosTextos) {
+  let tamanho = 1;
+
+  lugaresDosTextos.forEach(function (lugar) {
+    const distanciaX = Math.max(lugar.left - x, x - lugar.right, 0);
+    const distanciaY = Math.max(lugar.top - y, y - lugar.bottom, 0);
+    const distancia = Math.sqrt(distanciaX * distanciaX + distanciaY * distanciaY);
+    tamanho = Math.min(tamanho, distancia / FOLGA_DO_TEXTO);
+  });
+
+  return tamanho;
+}
+
+// Desenha um quadro da abertura
+function desenharAbertura(tempo) {
+  const medidas = aberturaDoSite.medidas;
+  const meio = acharMeioDaFoto();
+  const lugaresDosTextos = [];
+
+  aberturaDoSite.textos.forEach(function (texto) {
+    lugaresDosTextos.push(medirLugarDasLetras(texto));
+  });
+
+  medidas.pincel.clearRect(0, 0, medidas.largura, medidas.altura);
+
+  // A pessoa já rolou a página e a foto virou a nuvem em 3D (nuvem.js): aqui não desenha mais nada
+  if (topo.retrato.classList.contains("na-nuvem") === true) {
+    return;
+  }
+
+  medidas.pincel.fillStyle = COR_DO_PONTO;
+  medidas.pincel.beginPath();
+  topo.pontos.forEach(function (ponto) {
+    let parte = (tempo - ponto.espera) / TEMPO_DA_ABERTURA;
+    parte = Math.max(0, Math.min(parte, 1));
+    const caminho = suavizar(parte);
+    const lugar = acharLugarNoCaminho(ponto, caminho);
+    const x = meio.x + lugar.x;
+    const y = meio.y + lugar.y;
+
+    // Fora da janela não precisa desenhar
+    if (x < 0 || x > medidas.largura || y < 0 || y > medidas.altura) {
+      return;
+    }
+
+    // Sai do tamanho dos pontinhos do fundo e chega no tamanho dele na foto
+    let raio = 0.8 + (ponto.fimRaio - 0.8) * caminho;
+    // Quem já está chegando volta ao tamanho normal, senão a foto ficaria falhada perto do texto
+    const chegando = (caminho - 0.8) / 0.2;
+    raio = raio * Math.max(calcularTamanhoPertoDosTextos(x, y, lugaresDosTextos), chegando);
+    adicionarPontoNoDesenho(medidas, x, y, raio);
+  });
+  medidas.pincel.fill();
+}
+
+// Um quadro da animação de abertura
+function animarAbertura(agora) {
+  // A janela mudou de tamanho no meio da abertura: ela já foi encerrada
+  if (aberturaDoSite.canvas === null) {
+    return;
+  }
+  if (aberturaDoSite.comeco === null) {
+    aberturaDoSite.comeco = agora;
+  }
+  const tempo = agora - aberturaDoSite.comeco;
+
+  if (tempo > TEMPO_DA_ABERTURA + MAIOR_ESPERA_DA_ABERTURA) {
+    encerrarAbertura();
+    return;
+  }
+  desenharAbertura(tempo);
+  requestAnimationFrame(animarAbertura);
+}
+
+// Tira o canvas da janela toda e deixa a foto em pontos no canvas dela
+function encerrarAbertura() {
+  if (aberturaDoSite.canvas === null) {
+    return;
+  }
+  aberturaDoSite.canvas.remove();
+  aberturaDoSite.canvas = null;
+
+  // Os pontos já estão no lugar: é um voo de 1 milésimo, que no fim mostra a foto real
+  voarPara(topo.destinosDaFoto, 1, 0);
+  desenharTopo(1);
+}
+
+// Cria o canvas da janela toda e começa a abertura
+function comecarAbertura() {
+  aberturaDoSite.canvas = document.createElement("canvas");
+  aberturaDoSite.canvas.className = "abertura-pontos";
+  aberturaDoSite.canvas.setAttribute("aria-hidden", "true");
+  document.body.appendChild(aberturaDoSite.canvas);
+
+  aberturaDoSite.medidas = prepararCanvas(aberturaDoSite.canvas);
+  aberturaDoSite.textos = document.querySelectorAll(".menu a, .hero-texto > *, .faixa-grupo > *");
+  espalharPontosForaDaJanela();
+  requestAnimationFrame(animarAbertura);
+}
+
 // Monta a foto do topo com pontos quando o site abre e liga a prévia no botão
 function montarFotoDoTopo() {
   topo.retrato = document.querySelector(".retrato");
@@ -341,6 +541,7 @@ function montarFotoDoTopo() {
     topo.querVerProjetos = false;
     topo.retrato.classList.remove("com-nome");
     prepararTopo();
+    encerrarAbertura();
     voarPara(topo.destinosDaFoto, 1, 0);
   });
 
@@ -351,13 +552,7 @@ function montarFotoDoTopo() {
     return;
   }
 
-  // Espalha os pontos, do tamanho dos pontinhos do fundo, e manda montar a foto
-  topo.pontos.forEach(function (ponto) {
-    ponto.x = Math.random() * topo.medidas.largura;
-    ponto.y = Math.random() * topo.medidas.altura;
-    ponto.raio = 0.6;
-  });
-  voarPara(topo.destinosDaFoto, 1300, 600);
+  comecarAbertura();
 }
 
 // ======== CHIQUINHO ========

@@ -317,7 +317,7 @@ img {
   border: 1px solid var(--linha);
 }
 
-/* Onde os pontos voam: em volta da foto, sem chegar no menu nem no texto */
+/* Onde os pontos formam os projetos, em volta da foto, sem chegar no menu nem no texto */
 .retrato-pontos {
   position: absolute;
   top: -120px;
@@ -326,6 +326,17 @@ img {
   height: calc(100% + 240px);
   pointer-events: none;
   display: none;
+}
+
+/* Na abertura do site os pontos vêm de fora da janela, por cima de tudo.
+   O pontos.js tira este canvas da página quando a foto fica pronta */
+.abertura-pontos {
+  position: fixed;
+  inset: 0;
+  z-index: 11;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 /* Enquanto os pontos montam a foto, ela fica escondida.
@@ -353,6 +364,7 @@ img {
 /* Prévia dos projetos: a foto sai e os pontos aparecem de novo */
 .monta-foto .retrato.em-pontos .hero-foto {
   opacity: 0;
+  animation: none;
   transition: opacity 0.2s ease;
 }
 
