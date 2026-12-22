@@ -585,6 +585,65 @@ main {
   border-color: var(--acento);
 }
 
+/* ======== NUVEM DE PONTOS EM 3D (nuvem.js) ======== */
+/* Cobre a janela toda, por cima da página e por baixo do menu, sem segurar os cliques */
+.nuvem {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* O palco só existe quando a nuvem funciona */
+.palco {
+  display: none;
+}
+
+.com-nuvem .palco {
+  display: block;
+  height: 130vh;
+}
+
+/* Quando a foto cresce, o resto da primeira tela dá lugar pra ela */
+.com-nuvem .hero-texto,
+.com-nuvem .faixa {
+  opacity: var(--forca-do-topo, 1);
+}
+
+/* A foto some no mesmo instante em que os pontos aparecem no lugar dela */
+.com-nuvem .retrato.na-nuvem .hero-foto,
+.com-nuvem .retrato.na-nuvem .retrato-pontos {
+  opacity: 0;
+  animation: none;
+  transition: none;
+}
+
+/* Enquanto os pontos não chegam, a tela do projeto é uma grade apagada, igual a do topo */
+.com-nuvem .destaques .destaque .destaque-midia {
+  opacity: 1;
+  filter: none;
+  background-color: transparent;
+  background-image: radial-gradient(circle, rgba(236, 235, 230, 0.09) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  background-position: center;
+}
+
+.com-nuvem .destaque-midia > * {
+  opacity: 0;
+}
+
+/* Com a tela formada, o vídeo de verdade aparece por baixo dos pontos */
+.com-nuvem .destaque-midia.tela-pronta > *,
+.com-nuvem .destaque-midia:focus-within > * {
+  opacity: 1;
+}
+
+.com-nuvem .destaque-midia.tela-pronta .destaque-pausa {
+  transition: opacity 0.4s ease 0.2s, border-color 0.15s ease;
+}
+
 /* Cobra que espia por baixo do vídeo do Hiss Havoc. O cobra.js troca o quadro da imagem */
 .cobra {
   position: absolute;

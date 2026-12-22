@@ -21,6 +21,19 @@ A `imagem-do-link.png` aparece quando alguém manda o link do site. Pra refazer,
 
 A versão em inglês fica em `en/index.html`. Mudou um texto no `index.html`, muda lá também. Os textos que o JavaScript escreve ficam no `textos.js`, nos dois idiomas.
 
+## Nuvem de pontos em 3D
+
+O `nuvem.js` faz a foto do topo virar pontos em 3D, que voam e formam a tela de cada projeto com as cores do vídeo rodando.
+Quem desenha é a placa de vídeo (WebGL), sem biblioteca. Sem WebGL, ou pra quem pediu menos animação, o site aparece normal, sem a nuvem.
+
+O volume da foto vem da `pablo-profundidade.png` (quanto mais claro, mais perto). Se a `pablo.jpg` mudar, gere de novo.
+Os modelos que precisa baixar antes estão explicados no começo do arquivo:
+
+```
+pip install onnxruntime opencv-python-headless numpy
+python ferramentas/gerar_profundidade.py pasta-dos-modelos
+```
+
 ## Cobra do Hiss Havoc
 
 A `projetos/cobra.png` foi desenhada com o código do próprio jogo. O `cobra.js` escolhe qual quadro mostrar.
