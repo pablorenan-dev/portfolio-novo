@@ -79,7 +79,11 @@
       </div>
 
       <div class="hero-texto">
-        <p class="hero-local">Santa Cruz do Sul, RS</p>
+        <p class="hero-local">
+          <span>Santa Cruz do Sul, RS</span>
+          <!-- Quem preenche é o agora.js -->
+          <span class="hero-agora"><span class="hero-hora"></span><span class="hero-temperatura"></span></span>
+        </p>
         <h1>Pablo Renan Nichterwistz</h1>
         <p class="hero-resumo">
           Estudo Ciência da Computação na UNISC e crio sistemas web, apps e jogos.
@@ -421,11 +425,13 @@
 
   <footer class="rodape">
     <p>Pablo Renan Nichterwistz · nichterwistz.com</p>
+    <p>Temperatura: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></p>
   </footer>
 
   <script src="textos.js"></script>
   <script src="script.js"></script>
   <script src="simulador.js"></script>
+  <script src="agora.js"></script>
   <script src="retratos.js"></script>
   <script src="pontos.js"></script>
   <script src="nuvem.js"></script>

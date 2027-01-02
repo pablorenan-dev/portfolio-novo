@@ -413,10 +413,20 @@ img {
 }
 
 .hero-local {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
   font-family: var(--fonte-mono);
   font-size: 0.8rem;
   color: var(--texto-suave);
   margin-bottom: 12px;
+}
+
+/* A hora e a temperatura daqui */
+.hero-agora {
+  display: flex;
+  gap: 14px;
+  color: var(--texto);
 }
 
 .hero h1 {
@@ -1217,6 +1227,10 @@ main {
 
 /* ======== RODAPÉ ======== */
 .rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
   max-width: var(--largura-maxima);
   margin: 64px auto 0;
   padding: 24px 16px 8px;
@@ -1374,6 +1388,11 @@ main {
 
   .menu-nome {
     font-size: 0.8rem;
+  }
+
+  /* Sempre em duas linhas, pra nada pular quando a temperatura chega */
+  .hero-local {
+    flex-direction: column;
   }
 
   .faixa {
