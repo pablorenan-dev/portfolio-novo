@@ -34,6 +34,10 @@ Quem desenha é a placa de vídeo (WebGL), sem biblioteca. Sem WebGL, ou pra que
 
 A `projetos/cobra.png` foi desenhada com o código do próprio jogo. O `cobra.js` escolhe qual quadro mostrar.
 
+## Hora e temperatura
+
+O `agora.js` mostra no topo a hora e a temperatura de Santa Cruz do Sul. A temperatura vem da [Open-Meteo](https://open-meteo.com/), grátis pra site sem anúncio, e o crédito no rodapé faz parte da licença. Se ela não responder, fica só a hora.
+
 ## Menu
 
 No PC o menu fica na lateral e no celular vira uma barra no topo (é o mesmo HTML, quem muda é o `style.css`). O `menu.js` marca a parte da página que está na tela e troca o desenho de pontos. Entrou uma parte nova no menu? Coloque o `id` dela em `DESENHOS_DO_MENU`.
